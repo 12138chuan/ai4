@@ -1,0 +1,595 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>多层感知机 MLP · 姚佳男 | 苏州大学 2026 级人工智能</title>
+<meta name="description" content="一份可以动手玩的多层感知机（MLP）讲解：从人工神经元、前向传播、激活函数到反向传播与决策边界实验室。" />
+<meta name="author" content="姚佳男" />
+<link rel="stylesheet" href="assets/style.css" />
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><circle cx='50' cy='50' r='42' fill='%2339d5ff'/><circle cx='50' cy='50' r='18' fill='%230a0e17'/></svg>" />
+</head>
+<body>
+
+<div class="scroll-progress" id="scrollProgress"></div>
+
+<header class="topbar">
+  <a class="brand" href="#top">
+    <span class="brand-dot"></span>
+    <span class="brand-text">MLP<em>.notes</em></span>
+  </a>
+  <nav class="nav" id="nav">
+    <a href="#idea">一句话</a>
+    <a href="#neuron">神经元</a>
+    <a href="#arch">结构</a>
+    <a href="#forward">前向传播</a>
+    <a href="#activation">激活函数</a>
+    <a href="#train">怎么学</a>
+    <a href="#lab">实验室</a>
+    <a href="#summary">小结</a>
+  </nav>
+  <a class="topbar-cta" href="#lab">动手玩 →</a>
+</header>
+
+<!-- ============ HERO ============ -->
+<section class="hero" id="top">
+  <div class="hero-grid-bg"></div>
+  <div class="hero-inner">
+    <p class="eyebrow">
+      <span class="dot"></span>
+      苏州大学 · 2026 级 · 人工智能
+    </p>
+    <h1 class="hero-title">
+      多层感知机
+      <span class="grad">MLP</span>
+    </h1>
+    <p class="hero-sub">
+      从一个只会画直线的神经元，到能圈出弯曲决策边界的网络。
+      <br />
+      这一页不讲玄学，只讲<strong>它到底在算什么</strong>——而且每一步你都能自己动手改。
+    </p>
+
+    <div class="hero-actions">
+      <a class="btn btn-primary" href="#neuron">从头读起</a>
+      <a class="btn btn-ghost" href="#lab">直接进实验室</a>
+    </div>
+
+    <dl class="idcard">
+      <div><dt>姓名</dt><dd>姚佳男</dd></div>
+      <div><dt>学号</dt><dd class="mono">2662404078</dd></div>
+      <div><dt>专业</dt><dd>人工智能</dd></div>
+      <div><dt>年级</dt><dd>2026 级</dd></div>
+    </dl>
+  </div>
+
+  <div class="hero-network" aria-hidden="true">
+    <svg viewBox="0 0 420 320" class="net-svg">
+      <defs>
+        <linearGradient id="edgeGrad" x1="0" y1="0" x2="1" y2="0">
+          <stop offset="0%" stop-color="#39d5ff" stop-opacity="0.15"/>
+          <stop offset="50%" stop-color="#39d5ff" stop-opacity="0.75"/>
+          <stop offset="100%" stop-color="#ffb26b" stop-opacity="0.35"/>
+        </linearGradient>
+      </defs>
+      <g class="edges">
+        <g class="edge-set" data-l="1"></g>
+        <g class="edge-set" data-l="2"></g>
+        <g class="edge-set" data-l="3"></g>
+      </g>
+      <g class="nodes">
+        <g data-l="0"></g>
+        <g data-l="1"></g>
+        <g data-l="2"></g>
+        <g data-l="3"></g>
+      </g>
+    </svg>
+  </div>
+
+  <a class="scroll-hint" href="#idea" aria-label="继续向下">
+    <span></span>
+  </a>
+</section>
+
+<main>
+
+<!-- ============ 00 三句话 ============ -->
+<section class="section" id="idea">
+  <div class="sec-head">
+    <span class="sec-no">00</span>
+    <div>
+      <h2>先用三句话把它说完</h2>
+      <p class="sec-sub">如果只记三件事，记这三件。</p>
+    </div>
+  </div>
+
+  <div class="cards three">
+    <article class="card">
+      <div class="card-icon">∑</div>
+      <h3>它是一堆「加权求和 + 非线性」</h3>
+      <p>
+        每一个神经元做的事只有一件：把输入乘上权重加起来，加个偏置，再过一下激活函数。
+        MLP 就是把这件事堆很多层。
+      </p>
+    </article>
+    <article class="card">
+      <div class="card-icon">↗</div>
+      <h3>它靠「梯度下降」自己找参数</h3>
+      <p>
+        权重不是人写的，是算出来的：先猜一组，看错得多离谱（损失），
+        再顺着梯度的反方向挪一小步，重复成千上万次。
+      </p>
+    </article>
+    <article class="card">
+      <div class="card-icon">◒</div>
+      <h3>它的本事是「画边界」</h3>
+      <p>
+        分类问题本质上是在空间里划地盘。单层只能划直线，
+        加了隐藏层和非线性，就能划出弯曲的、能套住两弯月亮的边界。
+      </p>
+    </article>
+  </div>
+
+  <div class="callout">
+    <strong>名字拆开看：</strong>
+    <span class="mono">Multi-Layer Perceptron</span> ——
+    Multi-Layer 是多层（至少一个隐藏层），Perceptron 是感知机（最早的线性分类器）。
+    所以「多层感知机」＝ 把感知机摞起来。
+  </div>
+</section>
+
+<!-- ============ 01 神经元 ============ -->
+<section class="section" id="neuron">
+  <div class="sec-head">
+    <span class="sec-no">01</span>
+    <div>
+      <h2>一切从一个人工神经元开始</h2>
+      <p class="sec-sub">拖一拖滑块，看这条线怎么动。</p>
+    </div>
+  </div>
+
+  <div class="split">
+    <div class="prose">
+      <p>
+        一个人工神经元收到两个输入 <span class="mono">x₁, x₂</span>，
+        各自乘上一个权重 <span class="mono">w₁, w₂</span>，求和再加上偏置 <span class="mono">b</span>：
+      </p>
+      <div class="formula">
+        <div class="formula-main">z = w₁x₁ + w₂x₂ + b</div>
+        <div class="formula-main accent">a = σ(z) = 1 / (1 + e<sup>−z</sup>)</div>
+      </div>
+      <p>
+        <span class="mono">z</span> 是个普通的数，可正可负；
+        <span class="mono">σ</span> 把它压进 <span class="mono">(0, 1)</span>，
+        于是 <span class="mono">a</span> 可以读成「这个神经元有多兴奋」。
+      </p>
+      <p>
+        关键在于：<span class="mono">z = 0</span> 是一条直线。
+        权重决定这条线的<strong>方向</strong>，偏置决定它<strong>平移</strong>到哪。
+        也就是说——单个神经元只会用一条直线切分平面。
+      </p>
+      <div class="callout small">
+        这条直线叫<strong>决策边界</strong>。右边的图里，蓝区是 <span class="mono">a &gt; 0.5</span>，
+        橙区是 <span class="mono">a &lt; 0.5</span>。你没法用一条直线把两个弯月分开——
+        这正是需要「多层」的原因。
+      </div>
+    </div>
+
+    <div class="panel">
+      <div class="panel-head">
+        <h3>单神经元 · 决策线</h3>
+        <button class="mini-btn" id="neuronReset">重置</button>
+      </div>
+      <canvas id="neuronCanvas" width="520" height="360"></canvas>
+      <div class="controls">
+        <label class="ctrl">
+          <span>w₁ <b class="mono" id="w1Val">1.00</b></span>
+          <input type="range" id="w1" min="-3" max="3" step="0.05" value="1" />
+        </label>
+        <label class="ctrl">
+          <span>w₂ <b class="mono" id="w2Val">1.00</b></span>
+          <input type="range" id="w2" min="-3" max="3" step="0.05" value="1" />
+        </label>
+        <label class="ctrl">
+          <span>b <b class="mono" id="bVal">0.00</b></span>
+          <input type="range" id="b" min="-3" max="3" step="0.05" value="0" />
+        </label>
+      </div>
+      <p class="panel-foot">线性分类器能表达的极限：一条直线。再多参数也还是直线。</p>
+    </div>
+  </div>
+</section>
+
+<!-- ============ 02 结构 ============ -->
+<section class="section" id="arch">
+  <div class="sec-head">
+    <span class="sec-no">02</span>
+    <div>
+      <h2>把神经元摞成网络</h2>
+      <p class="sec-sub">层与层全连接，这就是 "Dense / Linear"。</p>
+    </div>
+  </div>
+
+  <div class="arch-wrap">
+    <div class="arch-figure">
+      <svg viewBox="0 0 640 360" class="arch-svg" id="archSvg">
+        <g class="arch-edges"></g>
+        <g class="arch-nodes"></g>
+      </svg>
+      <div class="arch-labels">
+        <span>输入层<br /><em>x ∈ ℝ²</em></span>
+        <span>隐藏层 1<br /><em>h¹ = σ(W¹x + b¹)</em></span>
+        <span>隐藏层 2<br /><em>h² = σ(W²h¹ + b²)</em></span>
+        <span>输出层<br /><em>ŷ = softmax(W³h² + b³)</em></span>
+      </div>
+    </div>
+
+    <div class="arch-side">
+      <p class="prose">
+        每一条线都是一个权重。左边这张图里，2 个输入、两个 5 神经元隐藏层、2 个输出，
+        参数一共是：
+      </p>
+      <div class="param-calc">
+        <div class="calc-row"><span>W¹</span><b class="mono">2 × 5 + 5</b><em>15</em></div>
+        <div class="calc-row"><span>W²</span><b class="mono">5 × 5 + 5</b><em>30</em></div>
+        <div class="calc-row"><span>W³</span><b class="mono">5 × 2 + 2</b><em>12</em></div>
+        <div class="calc-row total"><span>合计</span><b class="mono">—</b><em>57</em></div>
+      </div>
+      <p class="prose">
+        规律很简单：<span class="mono">每层参数 = 输入数 × 输出数 + 输出数</span>（
+        <span class="mono">+输出数</span> 是偏置）。把层加宽加深，参数量是<strong>平方级</strong>涨的，
+        这也是后来为什么要卷积、要稀疏化。
+      </p>
+
+      <div class="mini-note">
+        <strong>万能近似定理（Universal Approximation Theorem）</strong><br />
+        只要隐藏层够宽，一个含非线性激活的 MLP 可以逼近任意连续函数。
+        注意「能逼近」不等于「训练得出来」，更不等于「泛化好」——这是三件事。
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ============ 03 前向传播 ============ -->
+<section class="section" id="forward">
+  <div class="sec-head">
+    <span class="sec-no">03</span>
+    <div>
+      <h2>前向传播：数据往前走一遍</h2>
+      <p class="sec-sub">点「下一步」，跟着数字走完四步。</p>
+    </div>
+  </div>
+
+  <div class="panel forward-panel">
+    <div class="forward-steps" id="forwardSteps">
+      <div class="fstep" data-step="0">
+        <span class="fstep-no">①</span>
+        <div>
+          <h4>输入 x</h4>
+          <p class="mono" id="fIn">—</p>
+        </div>
+      </div>
+      <div class="fstep" data-step="1">
+        <span class="fstep-no">②</span>
+        <div>
+          <h4>第一层：线性 + 激活</h4>
+          <p class="mono" id="fZ1">—</p>
+          <p class="mono dim" id="fA1">—</p>
+        </div>
+      </div>
+      <div class="fstep" data-step="2">
+        <span class="fstep-no">③</span>
+        <div>
+          <h4>第二层：线性 + 激活</h4>
+          <p class="mono" id="fZ2">—</p>
+          <p class="mono dim" id="fA2">—</p>
+        </div>
+      </div>
+      <div class="fstep" data-step="3">
+        <span class="fstep-no">④</span>
+        <div>
+          <h4>输出层 + softmax</h4>
+          <p class="mono" id="fZ3">—</p>
+          <p class="mono dim" id="fOut">—</p>
+        </div>
+      </div>
+    </div>
+
+    <div class="forward-ctrl">
+      <button class="btn btn-primary" id="forwardNext">下一步</button>
+      <button class="btn btn-ghost" id="forwardReset">重来</button>
+      <span class="forward-hint" id="forwardHint">这是一个随机初始化的小网络（2→3→3→2），数字每次刷新都会变。</span>
+    </div>
+
+    <div class="forward-note">
+      <p>
+        注意最后一步：网络输出的不是「答案」，而是<strong>两个数</strong>。
+        softmax 把它们变成加起来等于 1 的概率，最大的那个才被当作预测。
+        所以模型永远在说「我更倾向哪边」，而不是「这就是真理」。
+      </p>
+    </div>
+  </div>
+</section>
+
+<!-- ============ 04 激活函数 ============ -->
+<section class="section" id="activation">
+  <div class="sec-head">
+    <span class="sec-no">04</span>
+    <div>
+      <h2>为什么非得有激活函数</h2>
+      <p class="sec-sub">点图例开关曲线，看它们的形状和导数。</p>
+    </div>
+  </div>
+
+  <div class="split">
+    <div class="panel">
+      <div class="panel-head">
+        <h3>四种常见激活函数</h3>
+        <span class="tiny mono">实线 f(x) · 虚线 f′(x)</span>
+      </div>
+      <canvas id="actCanvas" width="560" height="380"></canvas>
+      <div class="legend" id="actLegend">
+        <button class="legend-item active" data-act="sigmoid"><i style="--c:#39d5ff"></i>σ (Sigmoid)</button>
+        <button class="legend-item active" data-act="tanh"><i style="--c:#8b9dff"></i>tanh</button>
+        <button class="legend-item active" data-act="relu"><i style="--c:#ffb26b"></i>ReLU</button>
+        <button class="legend-item active" data-act="leaky"><i style="--c:#ff7ab6"></i>Leaky ReLU</button>
+      </div>
+    </div>
+
+    <div class="prose">
+      <p>
+        如果没有激活函数，两层网络会退化成一层：
+      </p>
+      <div class="formula slim">
+        <div class="formula-main">W²(W¹x + b¹) + b² = (W²W¹)x + (W²b¹ + b²)</div>
+      </div>
+      <p>
+        括号里还是一个矩阵和一个向量。堆一百层，数学上仍然只是一次线性变换——
+        <strong>再深也画不出弯的边界</strong>。非线性是深度的意义所在。
+      </p>
+
+      <h4 class="prose-h">三种代价</h4>
+      <ul class="clean">
+        <li>
+          <b>Sigmoid</b>：输出 (0,1)，好解释；但导数最大只有 0.25，
+          层数一多梯度就连乘衰减——<span class="tag warn">梯度消失</span>
+        </li>
+        <li>
+          <b>tanh</b>：零中心，收敛比 sigmoid 快；梯度消失依然存在。
+        </li>
+        <li>
+          <b>ReLU</b>：<span class="mono">max(0, x)</span>，正区间导数恒为 1，
+          计算还快，是现代默认选择；但负区间梯度为 0，可能出现
+          <span class="tag warn">神经元死亡</span>，所以有 Leaky ReLU。
+        </li>
+      </ul>
+
+      <div class="callout small">
+        小结论：<strong>激活函数决定网络能弯曲到什么程度，也决定梯度能不能传回去。</strong>
+        深度学习的很多技巧，本质都在跟这两件事较劲。
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ============ 05 训练 ============ -->
+<section class="section" id="train">
+  <div class="sec-head">
+    <span class="sec-no">05</span>
+    <div>
+      <h2>它怎么"学会"的：损失 + 梯度下降</h2>
+      <p class="sec-sub">拖学习率，看小球怎么找谷底。</p>
+    </div>
+  </div>
+
+  <div class="split reverse">
+    <div class="panel">
+      <div class="panel-head">
+        <h3>一维示意：沿梯度下山</h3>
+        <button class="mini-btn" id="gdReset">重新开始</button>
+      </div>
+      <canvas id="gdCanvas" width="560" height="340"></canvas>
+      <div class="controls one">
+        <label class="ctrl">
+          <span>学习率 η <b class="mono" id="lrVal">0.10</b></span>
+          <input type="range" id="lr" min="0.01" max="1.2" step="0.01" value="0.1" />
+        </label>
+      </div>
+      <p class="panel-foot" id="gdHint">当前状态：稳定下降。</p>
+    </div>
+
+    <div class="prose">
+      <p>
+        训练就是三步循环，重复到收敛：
+      </p>
+      <ol class="steps">
+        <li>
+          <b>前向</b>：把一批样本喂进去，得到预测
+          <span class="mono">ŷ</span>。
+        </li>
+        <li>
+          <b>算损失</b>：预测和真实标签差多远。分类最常用交叉熵：
+          <div class="formula slim">
+            <div class="formula-main">L = −Σ yᵢ log(ŷᵢ)</div>
+          </div>
+        </li>
+        <li>
+          <b>反向 + 更新</b>：用链式法则把
+          <span class="mono">∂L/∂W</span> 一层层算回去，然后
+          <div class="formula slim">
+            <div class="formula-main">W ← W − η · ∂L/∂W</div>
+          </div>
+        </li>
+      </ol>
+      <p>
+        那个 <span class="mono">η</span>（学习率）就是步子大小：
+        太小走得慢，太大直接跨过谷底飞出去——右边的图里你能亲眼看到这现象。
+      </p>
+      <div class="callout small">
+        反向传播不是什么新算法，它就是<strong>链式法则 + 动态规划</strong>：
+        把后面算好的梯度存起来复用，避免重复计算。
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ============ 06 实验室 ============ -->
+<section class="section lab-section" id="lab">
+  <div class="sec-head">
+    <span class="sec-no">06</span>
+    <div>
+      <h2>决策边界实验室</h2>
+      <p class="sec-sub">
+        在画布上点一点就能加数据；改网络宽度、激活函数、学习率，看边界怎么变形。
+      </p>
+    </div>
+  </div>
+
+  <div class="lab">
+    <!-- 左：画布 -->
+    <div class="lab-canvas-wrap">
+      <canvas id="labCanvas" width="720" height="540"></canvas>
+      <div class="lab-legend">
+        <span><i class="sw sw-a"></i>类别 A</span>
+        <span><i class="sw sw-b"></i>类别 B</span>
+        <span class="lab-tip">左键加 A · 右键加 B · 双击清空</span>
+      </div>
+    </div>
+
+    <!-- 右：控制台 -->
+    <div class="lab-panel">
+      <div class="lab-metrics">
+        <div class="metric"><span>轮次 epoch</span><b class="mono" id="mEpoch">0</b></div>
+        <div class="metric"><span>损失 loss</span><b class="mono" id="mLoss">—</b></div>
+        <div class="metric"><span>准确率 acc</span><b class="mono" id="mAcc">—</b></div>
+        <div class="metric"><span>参数量</span><b class="mono" id="mParams">—</b></div>
+      </div>
+
+      <div class="lab-chart">
+        <div class="panel-head tight">
+          <h3>训练损失</h3>
+          <span class="tiny mono">越低越好</span>
+        </div>
+        <canvas id="lossCanvas" width="480" height="130"></canvas>
+      </div>
+
+      <div class="lab-controls">
+        <label class="ctrl">
+          <span>数据集</span>
+          <select id="dataset">
+            <option value="moons">双月 Two Moons</option>
+            <option value="circles">同心圆 Circles</option>
+            <option value="spiral">螺旋 Spiral</option>
+            <option value="xor">异或 XOR</option>
+            <option value="manual">手动点（清空后自己加）</option>
+          </select>
+        </label>
+
+        <label class="ctrl">
+          <span>隐藏层 <b class="mono" id="archVal">8 · 8</b></span>
+          <select id="hidden">
+            <option value="4">1 层 × 4</option>
+            <option value="8">1 层 × 8</option>
+            <option value="8,8" selected>2 层 × 8</option>
+            <option value="16,16">2 层 × 16</option>
+            <option value="32,32,32">3 层 × 32</option>
+            <option value="0">0 隐藏层（纯线性）</option>
+          </select>
+        </label>
+
+        <label class="ctrl">
+          <span>激活函数</span>
+          <select id="act">
+            <option value="tanh" selected>tanh</option>
+            <option value="relu">ReLU</option>
+            <option value="sigmoid">Sigmoid</option>
+            <option value="linear">线性（无激活）</option>
+          </select>
+        </label>
+
+        <label class="ctrl">
+          <span>学习率 η <b class="mono" id="labLrVal">0.030</b></span>
+          <input type="range" id="labLr" min="0.002" max="0.2" step="0.002" value="0.03" />
+        </label>
+
+        <label class="ctrl">
+          <span>噪声 <b class="mono" id="noiseVal">0.15</b></span>
+          <input type="range" id="noise" min="0" max="0.4" step="0.01" value="0.15" />
+        </label>
+      </div>
+
+      <div class="lab-actions">
+        <button class="btn btn-primary" id="trainBtn">开始训练</button>
+        <button class="btn btn-ghost" id="stepBtn">单步</button>
+        <button class="btn btn-ghost" id="resetBtn">重置</button>
+      </div>
+
+      <p class="lab-note" id="labNote">
+        试试看：把隐藏层改成「0」，再点开始训练——不管怎么学，边界永远是一条直线。
+      </p>
+    </div>
+  </div>
+
+  <div class="lab-lessons">
+    <article class="mini-card">
+      <h4>① 宽度 vs 深度</h4>
+      <p>同等参数量下，两层通常比一层更容易拟合弯曲边界；再深就可能过拟合，把噪声也画进边界里。</p>
+    </article>
+    <article class="mini-card">
+      <h4>② 过拟合长什么样</h4>
+      <p>把噪声拉到 0.3、层数拉到 3×32，训练久了边界会绕着单个点打转——它在背答案，不是学规律。</p>
+    </article>
+    <article class="mini-card">
+      <h4>③ 学习率太大会怎样</h4>
+      <p>拉到 0.2 再看损失曲线：会上下震荡甚至发散的。此时唯一的办法是调小。</p>
+    </article>
+  </div>
+</section>
+
+<!-- ============ 07 小结 ============ -->
+<section class="section" id="summary">
+  <div class="sec-head">
+    <span class="sec-no">07</span>
+    <div>
+      <h2>把这页压成一张便签</h2>
+      <p class="sec-sub">如果只能带走六行字。</p>
+    </div>
+  </div>
+
+  <div class="summary-list">
+    <div class="sum-item"><span class="mono">1</span><p><b>神经元 = 加权和 + 偏置 + 非线性</b>，几何上就是一条分割线。</p></div>
+    <div class="sum-item"><span class="mono">2</span><p><b>MLP = 全连接的层堆叠</b>，每层参数量 = 入 × 出 + 出。</p></div>
+    <div class="sum-item"><span class="mono">3</span><p><b>前向传播</b>是一串矩阵乘法；<b>输出是概率分布</b>，不是结论。</p></div>
+    <div class="sum-item"><span class="mono">4</span><p><b>激活函数提供非线性</b>，没有它堆多少层都白搭；它同时也决定梯度能否传下去。</p></div>
+    <div class="sum-item"><span class="mono">5</span><p><b>训练 = 前向 → 算损失 → 反向传播 → 更新参数</b>，循环到收敛。</p></div>
+    <div class="sum-item"><span class="mono">6</span><p><b>能拟合 ≠ 能泛化</b>。边界画得太漂亮，有时只是把训练集背下来了。</p></div>
+  </div>
+
+  <div class="readmore">
+    <h3>想继续往下走</h3>
+    <ul class="clean">
+      <li>3Blue1Brown《神经网络》系列 —— 把梯度下降和反向传播可视化到极致。</li>
+      <li>《人工智能通识》（王东、马少平）第 15–16 章 —— 本课的教材脉络。</li>
+      <li>《动手学深度学习》MLP 一章 —— 有可直接跑的代码。</li>
+      <li>把本页实验室的代码读一遍：一个 30 行的反向传播，比十篇科普管用。</li>
+    </ul>
+  </div>
+</section>
+
+</main>
+
+<footer class="footer">
+  <div class="footer-inner">
+    <div>
+      <p class="footer-name">姚佳男</p>
+      <p class="footer-meta">苏州大学 · 2026 级 · 人工智能 · 学号 2662404078</p>
+    </div>
+    <div class="footer-right">
+      <p>《人工智能通识》课程作业 · 个人网站</p>
+      <p class="dim">本页所有交互均在浏览器本地计算，不上传任何数据。</p>
+    </div>
+  </div>
+</footer>
+
+<script src="assets/main.js"></script>
+</body>
+</html>
