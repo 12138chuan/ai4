@@ -1,0 +1,244 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>AI 画坊 · 姚佳男</title>
+<meta name="description" content="一个跑在浏览器里的 AI 绘画工作台：文字生成画面、参考图取色、在线模型增强。可下载、可复现。" />
+<meta name="author" content="姚佳男" />
+<meta name="theme-color" content="#08080a" />
+<link rel="stylesheet" href="assets/style.css" />
+<link rel="stylesheet" href="assets/painting.css" />
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><rect width='100' height='100' rx='22' fill='%2308080a'/><text x='50' y='69' font-size='54' font-family='serif' font-weight='600' fill='%23e7d3b3' text-anchor='middle'>画</text></svg>" />
+</head>
+<body class="page-painting">
+
+<header class="nav nav--solid">
+  <a class="brand" href="index.html" aria-label="回到首页">
+    <span class="brand-seal">姚</span>
+    <span class="brand-text">姚佳男<em>Yao Jianan</em></span>
+  </a>
+  <nav class="nav-links" aria-label="主导航">
+    <a href="index.html">首页</a>
+    <a href="painting.html" class="is-current">AI 画坊</a>
+    <a href="knowledge.html">知识串联</a>
+    <a href="homework.html">作业</a>
+  </nav>
+  <a class="nav-meta" href="homework.html#hw1">课程作业 <span>·</span> AI 工具</a>
+</header>
+
+<main class="page">
+  <div class="wrap">
+
+    <section class="page-head studio-head">
+      <p class="eyebrow"><span class="pulse"></span> 02 / AI PAINTING STUDIO</p>
+      <h1>把一句话，<em>画</em>成一张画。</h1>
+      <p class="sub">
+        写下画面，选一种画风，剩下的交给引擎。可以只用浏览器本地生成，也可以切换到在线模型；
+        还能上传一张喜欢的画，把它的<strong>配色</strong>借过来。同一段文字 + 同一个种子，永远画出同一张图。
+      </p>
+    </section>
+
+    <section class="studio" aria-label="AI 绘画工作台">
+
+      <!-- 左侧控制台 -->
+      <form class="console" id="studio" autocomplete="off">
+
+        <div class="field">
+          <div class="field-head">
+            <label for="prompt">画面描述</label>
+            <span id="promptCount">0 / 120</span>
+          </div>
+          <textarea id="prompt" maxlength="120" rows="3" placeholder="例如：雪山日出，云海翻涌，远处有一棵树">雪山日出，云海翻涌，山脚下有一片安静的湖</textarea>
+          <div class="chips" id="chips">
+            <button type="button" data-p="雪山日出，云海翻涌，山脚下有一片安静的湖">雪山日出</button>
+            <button type="button" data-p="江南水乡，白墙黑瓦，清晨的薄雾，一条小船">江南水乡</button>
+            <button type="button" data-p="雨夜的霓虹街道，积水倒映着招牌，赛博朋克">雨夜霓虹</button>
+            <button type="button" data-p="海边的落日，礁石与浪花，橘色的天空">海边落日</button>
+            <button type="button" data-p="樱花树下的风，花瓣落满草地，春天的午后">樱花与风</button>
+            <button type="button" data-p="沙漠里的一轮孤月，起伏的沙丘，深蓝色的夜">沙漠孤月</button>
+            <button type="button" data-p="星空下的鲸鱼，极光，深海与宇宙的交界">星空鲸鱼</button>
+            <button type="button" data-p="手绘女孩，彩色铅笔，手账涂鸦，可爱风">手绘女孩</button>
+            <button type="button" data-p="生日快乐，手绘手稿，彩铅涂鸦，气球和小星星">生日手绘</button>
+          </div>
+        </div>
+
+        <fieldset class="field">
+          <legend>画风</legend>
+          <div class="styles" id="styles"><!-- JS 生成 --></div>
+          <p class="style-note">「彩铅手稿 / 蓝调手稿」会画一张手绘小女孩；纸张、抖线、手写字都是本地生成的。</p>
+        </fieldset>
+
+        <div class="field field-row">
+          <div>
+            <span class="field-label">画幅</span>
+            <div class="seg" id="ratios">
+              <button type="button" data-r="1:1">1:1</button>
+              <button type="button" data-r="4:5" class="is-on">4:5</button>
+              <button type="button" data-r="16:9">16:9</button>
+            </div>
+          </div>
+          <div>
+            <span class="field-label">随机种子</span>
+            <div class="seed-row">
+              <input id="seed" type="text" inputmode="numeric" value="2026" aria-label="随机种子" />
+              <button type="button" id="dice" aria-label="换一个随机种子">⟳</button>
+            </div>
+          </div>
+        </div>
+
+        <fieldset class="field">
+          <legend>调色与笔触</legend>
+          <label class="slider">
+            <span>笔触密度 <b id="vStroke">62</b></span>
+            <input type="range" id="stroke" min="0" max="100" value="62" />
+          </label>
+          <label class="slider">
+            <span>色彩浓度 <b id="vSat">58</b></span>
+            <input type="range" id="sat" min="0" max="100" value="58" />
+          </label>
+          <label class="slider">
+            <span>细节层次 <b id="vDetail">3</b></span>
+            <input type="range" id="detail" min="1" max="5" value="3" />
+          </label>
+        </fieldset>
+
+        <div class="field">
+          <div class="field-head">
+            <span class="field-label">参考画风 <em>可选</em></span>
+            <button type="button" class="linkbtn" id="clearRef" hidden>清除</button>
+          </div>
+
+          <label class="drop" id="drop" for="refFile">
+            <input type="file" id="refFile" accept="image/*" hidden />
+            <div class="drop-empty" id="dropEmpty">
+              <span class="drop-icon">＋</span>
+              <b>上传一张参考图</b>
+              <span>提取它的主色，套到这次生成上</span>
+            </div>
+            <div class="drop-filled" id="dropFilled" hidden>
+              <img id="refThumb" alt="参考图预览" />
+              <div class="ref-info">
+                <div class="swatches" id="refPalette"></div>
+                <span id="refName">参考图</span>
+              </div>
+            </div>
+          </label>
+
+          <label class="check">
+            <input type="checkbox" id="useRef" checked />
+            <span>使用参考图配色（构图仍由文字决定）</span>
+          </label>
+        </div>
+
+        <fieldset class="field">
+          <legend>生成引擎</legend>
+          <div class="engines" id="engines">
+            <label>
+              <input type="radio" name="engine" value="local" checked />
+              <b>本地引擎</b>
+              <span>离线 · 秒出 · 可复现</span>
+            </label>
+            <label>
+              <input type="radio" name="engine" value="online" />
+              <b>在线模型</b>
+              <span>外网 · 可能限流 · 10–40 秒</span>
+            </label>
+          </div>
+        </fieldset>
+
+        <button class="btn btn-primary generate" id="generateBtn" type="submit">
+          <span id="generateLabel">开始作画 →</span>
+        </button>
+        <p class="form-note">
+          本地引擎是一个可复现的程序化绘画器，不调用云端、不上传文字；在线模式才会把描述发送给
+          <a href="https://pollinations.ai" target="_blank" rel="noopener">Pollinations</a>。失败会自动回落本地。
+        </p>
+      </form>
+
+      <!-- 右侧画布 -->
+      <div class="stage">
+        <div class="canvas-shell" id="canvasShell">
+          <canvas id="art" width="1024" height="1280" aria-label="生成的画作"></canvas>
+
+          <div class="canvas-empty" id="empty">
+            <div class="empty-frame">
+              <span class="empty-seal">画</span>
+              <p>写下画面，选一种画风</p>
+              <small>点击「开始作画」，第一张画会出现在这里</small>
+            </div>
+          </div>
+
+          <div class="canvas-loading" id="loading" hidden>
+            <div class="ink-loader"><i></i><i></i><i></i></div>
+            <p id="loadingText">正在起稿…</p>
+          </div>
+        </div>
+
+        <div class="stage-meta">
+          <div class="meta-left">
+            <span class="live-dot"></span>
+            <span id="status">等待第一笔</span>
+          </div>
+          <div class="meta-right">
+            <span id="metaSeed">seed —</span>
+            <span id="metaTime">— s</span>
+            <button type="button" id="download" class="download" disabled>下载 PNG ↓</button>
+          </div>
+        </div>
+
+        <div class="history-wrap">
+          <div class="history-head">
+            <span>最近的画</span>
+            <span id="histCount">0 / 8</span>
+          </div>
+          <div class="history" id="history">
+            <p class="history-empty">还没有作品。生成后会在这里留下缩略图，点一下就能回到那一张。</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 原理 -->
+    <section class="section how">
+      <div class="section-head">
+        <span class="no">03</span>
+        <h2>它是怎么画出来的</h2>
+        <p>没有魔法，只有三步可解释的计算</p>
+      </div>
+      <div class="how-grid">
+        <article class="how-card">
+          <span class="how-no">01</span>
+          <h3>读文字，定构图</h3>
+          <p>从描述里识别「山、海、城、花、人、沙、抽象」等词，决定地平线、主体和景深；再用种子生成山脊、云、水波与建筑。</p>
+        </article>
+        <article class="how-card">
+          <span class="how-no">02</span>
+          <h3>选调色，借画风</h3>
+          <p>每种画风有一套自己的色板。上传参考图时，用 k-means 从图里聚出 5 种主色，替换色板，于是同一构图换了一种气质。</p>
+        </article>
+        <article class="how-card">
+          <span class="how-no">03</span>
+          <h3>叠笔触，加颗粒</h3>
+          <p>按画风叠加短笔触、飞白、纸纹与噪点，再做暗角。同一个 prompt 与 seed 会得到完全相同的结果，方便比较。</p>
+        </article>
+      </div>
+      <p class="how-note">
+        说明：本地引擎不是扩散模型，它不“理解”语义，只做关键词到构图的映射。想让它更聪明，请切到在线模型；
+        想让它更像某位画家的颜色，请上传那张画当参考图。
+      </p>
+    </section>
+
+  </div>
+
+  <footer class="page-foot wrap">
+    <span>© 2026 姚佳男 · 苏州大学《人工智能通识》</span>
+    <span><a href="knowledge.html">下一站：知识串联 →</a></span>
+  </footer>
+</main>
+
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+<script src="assets/js/painting.js"></script>
+</body>
+</html>

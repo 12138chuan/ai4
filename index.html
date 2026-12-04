@@ -1,0 +1,96 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>姚佳男 · 苏州大学 2026 级人工智能</title>
+<meta name="description" content="姚佳男的个人主页：苏州大学 2026 级人工智能。AI 画坊、课程知识串联、课程作业与 MLP 小站。" />
+<meta name="author" content="姚佳男" />
+<meta name="theme-color" content="#08080a" />
+<link rel="stylesheet" href="assets/style.css" />
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><rect width='100' height='100' rx='22' fill='%2308080a'/><text x='50' y='69' font-size='54' font-family='serif' font-weight='600' fill='%23e7d3b3' text-anchor='middle'>姚</text></svg>" />
+</head>
+<body class="page-home">
+
+<!-- ===== 壁纸轮播 ===== -->
+<div class="wall" id="wall" aria-hidden="true">
+  <div class="wall-slide is-on"><img src="assets/wallpapers/w1.jpg" alt="" decoding="async" /></div>
+  <div class="wall-slide"><img src="assets/wallpapers/w4.jpg" alt="" decoding="async" /></div>
+  <div class="wall-slide"><img src="assets/wallpapers/w5.jpg" alt="" decoding="async" /></div>
+  <div class="wall-slide"><img src="assets/wallpapers/w2.jpg" alt="" decoding="async" /></div>
+  <div class="wall-slide"><img src="assets/wallpapers/w6.jpg" alt="" decoding="async" /></div>
+  <div class="wall-slide"><img src="assets/wallpapers/w3.jpg" alt="" decoding="async" /></div>
+</div>
+<div class="wall-shade" aria-hidden="true"></div>
+<div class="grain" aria-hidden="true"></div>
+
+<!-- ===== 导航 ===== -->
+<header class="nav">
+  <a class="brand" href="index.html" aria-label="回到首页">
+    <span class="brand-seal">姚</span>
+    <span class="brand-text">姚佳男<em>Yao Jianan</em></span>
+  </a>
+
+  <nav class="nav-links" aria-label="主导航">
+    <a href="index.html" class="is-current">首页</a>
+    <a href="painting.html">AI 画坊</a>
+    <a href="knowledge.html">知识串联</a>
+    <a href="homework.html">作业</a>
+  </nav>
+
+  <a class="nav-meta" href="https://www.suda.edu.cn/" target="_blank" rel="noopener">
+    SUDA <span>·</span> 2026
+  </a>
+</header>
+
+<!-- ===== 首屏 ===== -->
+<main class="home">
+  <div class="home-stage">
+
+    <section class="intro" aria-labelledby="homeName">
+      <p class="eyebrow"><span class="pulse"></span> SUZHOU UNIVERSITY · 2026</p>
+
+      <h1 id="homeName">姚佳男</h1>
+
+      <div class="intro-scroll" aria-label="个人介绍">
+        <p class="lead">苏州大学 2026 级人工智能专业学生。</p>
+
+        <p>这里放着我这学期的课程作品：AI 画坊、知识串联和两次作业。</p>
+
+
+        <dl class="facts">
+          <div><dt>学校</dt><dd>苏州大学</dd></div>
+          <div><dt>专业</dt><dd>人工智能</dd></div>
+          <div><dt>年级</dt><dd>2026 级</dd></div>
+          <div><dt>学号</dt><dd class="mono">2662404078</dd></div>
+        </dl>
+
+      </div>
+
+      <div class="intro-actions">
+        <a class="btn btn-primary" href="painting.html">进入 AI 画坊 <span>→</span></a>
+        <a class="btn btn-ghost" href="knowledge.html">看知识串联</a>
+      </div>
+    </section>
+
+  </div>
+
+  <!-- 壁纸控制 -->
+  <div class="wall-ui" aria-label="壁纸控制">
+    <div class="wall-count"><span id="wallNow">01</span><i>/</i><span>06</span></div>
+    <div class="wall-dots" id="wallDots"></div>
+    <div class="wall-arrows">
+      <button type="button" id="wallPrev" aria-label="上一张壁纸">←</button>
+      <button type="button" id="wallNext" aria-label="下一张壁纸">→</button>
+    </div>
+    <span class="wall-hint">壁纸 · 六张照片自动轮播</span>
+  </div>
+
+  <div class="home-foot">
+    <span>苏州 · 中国</span><i></i><span>2026</span>
+  </div>
+</main>
+
+<script src="assets/js/home.js"></script>
+</body>
+</html>

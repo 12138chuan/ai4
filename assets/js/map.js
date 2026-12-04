@@ -35,7 +35,7 @@
 
   const NODES = [
     {
-      id: "data", n: 1, x: 150, y: 340, title: "数据", en: "Data",
+      id: "data", n: 1, x: 150, y: 340, title: "数据", en: "Data", ch: "第 12 章",
       sub: "样本 / 标签 / 分布", type: "data",
       one: "样本、标签与分布。模型学到的，只是数据里的统计规律；数据变了，结论也可能变。",
       up: "问题定义：到底要解决什么任务",
@@ -43,15 +43,23 @@
       link: ["homework.html#hw2", "作业二：看数据与决策边界"],
     },
     {
-      id: "rep", n: 2, x: 150, y: 120, title: "表示", en: "Representation",
+      id: "rep", n: 2, x: 150, y: 120, title: "表示", en: "Representation", ch: "第 12 / 17 章",
       sub: "特征 / 向量 / token", type: "data",
       one: "同样的数据，换一种表示，学习难度可能完全不同。深度学习做的事，很大一部分就是自动学表示。",
-      up: "数据：原始样本与标签",
+      up: "数据 / 知识：两种来源",
       down: "神经元：表示进入网络的第一层",
       link: ["knowledge.html#ch12", "第 12 章：机器学习流程"],
     },
     {
-      id: "neuron", n: 3, x: 390, y: 90, title: "神经元", en: "Neuron",
+      id: "rule", n: 3, x: 150, y: 540, title: "规则 / 知识", en: "Knowledge", ch: "第 10 章",
+      sub: "专家系统 / 知识图谱", type: "data",
+      one: "把专家规则、本体和知识图谱写进系统。它可解释、可审计，但规则写不全、维护成本高。",
+      up: "问题定义：把人的知识编码进去",
+      down: "表示：知识也要找到可计算的形式",
+      link: ["knowledge.html#ch10", "第 10 章：基于知识的人工智能"],
+    },
+    {
+      id: "neuron", n: 4, x: 390, y: 90, title: "神经元", en: "Neuron", ch: "第 15 章",
       sub: "加权和 + 激活", type: "model",
       one: "一个神经元做加权和、加偏置、过非线性激活。单个神经元只能划一条直线。",
       up: "表示：输入向量",
@@ -59,7 +67,7 @@
       link: ["homework.html#hw2", "作业二：手写一个神经元"],
     },
     {
-      id: "mlp", n: 4, x: 390, y: 290, title: "多层感知机", en: "MLP",
+      id: "mlp", n: 5, x: 390, y: 290, title: "多层感知机", en: "MLP", ch: "第 15–16 章",
       sub: "层 / 非线性 / 决策边界", type: "model",
       one: "把神经元排成层、层与层全连接。非线性让决策边界可以弯，深度让表示可以一层层抽象。",
       up: "神经元：最小计算单元",
@@ -67,7 +75,7 @@
       link: ["homework.html#hw2", "作业二：从零复现 MLP"],
     },
     {
-      id: "arch", n: 5, x: 390, y: 500, title: "网络结构", en: "Architecture",
+      id: "arch", n: 6, x: 390, y: 500, title: "网络结构", en: "Architecture", ch: "第 16 章",
       sub: "CNN / RNN / Transformer", type: "model",
       one: "结构是一种归纳偏置：卷积偏爱局部，循环偏爱顺序，注意力偏爱全局关系。结构决定模型天生擅长什么。",
       up: "MLP：最基础的全连接结构",
@@ -75,7 +83,7 @@
       link: ["knowledge.html#ch16", "第 16 章：典型网络结构"],
     },
     {
-      id: "loss", n: 6, x: 640, y: 150, title: "损失函数", en: "Loss",
+      id: "loss", n: 7, x: 640, y: 140, title: "损失函数", en: "Loss", ch: "第 15 / 17 章",
       sub: "交叉熵 / 均方误差", type: "train",
       one: "损失把「错得多离谱」变成一个数。训练的目标，就是让这个数尽量小。",
       up: "MLP 的预测：模型当前输出",
@@ -83,7 +91,7 @@
       link: ["homework.html#hw2", "作业二：交叉熵与梯度"],
     },
     {
-      id: "backprop", n: 7, x: 640, y: 340, title: "反向传播", en: "Backpropagation",
+      id: "backprop", n: 8, x: 640, y: 330, title: "反向传播", en: "Backpropagation", ch: "第 17 章",
       sub: "链式法则 / 梯度", type: "train",
       one: "把链式法则从最后一层倒着走一遍，算出每个参数对损失的偏导。它不是新公式，只是很会复用中间结果。",
       up: "损失：要最小化的目标",
@@ -91,7 +99,7 @@
       link: ["homework.html#hw2", "作业二：反向传播代码"],
     },
     {
-      id: "optimizer", n: 8, x: 640, y: 530, title: "优化器", en: "Optimizer",
+      id: "optimizer", n: 9, x: 640, y: 520, title: "优化器", en: "Optimizer", ch: "第 17 章",
       sub: "SGD / Momentum / Adam", type: "train",
       one: "优化器用梯度决定往哪走、走多远。Adam 额外维护一阶、二阶矩，让不同参数有各自的学习率。",
       up: "反向传播：每个参数的梯度",
@@ -99,7 +107,7 @@
       link: ["homework.html#hw2", "作业二：手写 Adam"],
     },
     {
-      id: "lr", n: 9, x: 890, y: 530, title: "学习率", en: "Learning Rate",
+      id: "lr", n: 10, x: 640, y: 650, title: "学习率", en: "Learning Rate", ch: "第 14 / 17 章",
       sub: "步长 / 稳定性", type: "train",
       one: "步子太大会震荡甚至发散，太小又学得太慢。学习率不是越大越快，过了临界点就失控。",
       up: "优化器：更新方向",
@@ -107,7 +115,7 @@
       link: ["homework.html#hw2", "作业二：调学习率看震荡"],
     },
     {
-      id: "overfit", n: 10, x: 890, y: 330, title: "过拟合", en: "Overfitting",
+      id: "overfit", n: 11, x: 890, y: 330, title: "过拟合", en: "Overfitting", ch: "第 14 / 19 章",
       sub: "记住训练集 / 容量", type: "eval",
       one: "训练集很好、测试集很差，说明模型记住的是样本，不是规律。容量越大、数据越少，越容易发生。",
       up: "MLP 容量：参数越多越容易记住",
@@ -115,7 +123,7 @@
       link: ["knowledge.html#ch14", "第 14 章：学习策略与过拟合"],
     },
     {
-      id: "general", n: 11, x: 890, y: 120, title: "泛化", en: "Generalization",
+      id: "general", n: 12, x: 890, y: 120, title: "泛化", en: "Generalization", ch: "第 14 / 19 章",
       sub: "没见过的数据 / 正则", type: "eval",
       one: "泛化才是学习的目的：在没见过的数据上仍然好用。正则化、交叉验证、更多数据，都是为它服务。",
       up: "过拟合：需要被约束的对手",
@@ -123,18 +131,34 @@
       link: ["knowledge.html#ch14", "第 14 章：泛化与正则"],
     },
     {
-      id: "foundation", n: 12, x: 1080, y: 60, title: "大模型", en: "Foundation Model",
+      id: "trainval", n: 13, x: 890, y: 530, title: "训练 / 验证 / 测试", en: "Split", ch: "第 12 / 14 章",
+      sub: "数据划分 / 评估", type: "eval",
+      one: "把数据分成训练、验证、测试三份：训练学参数，验证调超参数，测试只用来最后交卷。混用会让准确率虚高。",
+      up: "数据：样本要留出没见过的部分",
+      down: "过拟合 / 泛化：用验证集判断",
+      link: ["knowledge.html#ch12", "第 12 章：机器学习流程"],
+    },
+    {
+      id: "foundation", n: 14, x: 1110, y: 60, title: "大模型", en: "Foundation Model", ch: "第 20 章",
       sub: "预训练 / 微调 / 对齐", type: "frontier",
       one: "规模化预训练 + 指令微调 + 对齐，带来通用能力，也带来幻觉、成本与治理问题。",
       up: "泛化 + 规模：更多数据与参数",
-      down: "应用：视觉、语言、生成、机器人",
+      down: "生成模型：从理解到生成",
       link: ["homework.html#hw1", "作业一：DeepSeek 使用观察"],
     },
     {
-      id: "app", n: 13, x: 1080, y: 620, title: "应用", en: "Applications",
+      id: "generative", n: 15, x: 1110, y: 300, title: "生成模型", en: "Generative", ch: "第 18 / 20 章",
+      sub: "扩散 / 多模态", type: "frontier",
+      one: "从「判断」走向「生成」：扩散模型逐步去噪，多模态模型把文字、图像、声音放进同一个表示空间。",
+      up: "大模型：规模与通用表示",
+      down: "应用：绘画、写作、语音、视频",
+      link: ["painting.html", "去 AI 画坊看生成"],
+    },
+    {
+      id: "app", n: 16, x: 1110, y: 640, title: "应用", en: "Applications", ch: "第 21–36 章",
       sub: "视觉 / 语音 / 生成 / 机器人", type: "frontier",
       one: "技术最终要落到具体任务：识别人脸、听懂语音、生成图像、控制机器人。任务会反过来定义评价标准。",
-      up: "大模型：通用能力",
+      up: "生成模型 / 大模型：通用能力",
       down: "回到问题：新的数据与新的约束",
       link: ["painting.html", "去 AI 画坊看生成"],
     },
@@ -142,6 +166,7 @@
 
   const EDGES = [
     { from: "data", to: "rep", type: "data" },
+    { from: "rule", to: "data", type: "data", label: "两条路线" },
     { from: "data", to: "mlp", type: "data", label: "喂入" },
     { from: "rep", to: "neuron", type: "model" },
     { from: "neuron", to: "mlp", type: "model" },
@@ -149,12 +174,15 @@
     { from: "mlp", to: "loss", type: "train", label: "预测" },
     { from: "loss", to: "backprop", type: "train", label: "求梯度" },
     { from: "backprop", to: "optimizer", type: "train", label: "给方向" },
-    { from: "optimizer", to: "lr", type: "train" },
-    { from: "optimizer", to: "mlp", type: "train", label: "更新参数" },
+    { from: "optimizer", to: "lr", type: "train", label: "步长" },
+    { from: "optimizer", to: "mlp", type: "train", label: "更新参数", feedback: true },
     { from: "mlp", to: "overfit", type: "eval", label: "容量", curve: [640, 190] },
+    { from: "trainval", to: "overfit", type: "eval", label: "诊断" },
+    { from: "trainval", to: "general", type: "eval", label: "泛化估计", curve: [1010, 340], feedback: true },
     { from: "overfit", to: "general", type: "eval", label: "正则/验证" },
     { from: "general", to: "foundation", type: "frontier", label: "规模" },
-    { from: "foundation", to: "app", type: "frontier", label: "落地" },
+    { from: "foundation", to: "generative", type: "frontier", label: "生成" },
+    { from: "generative", to: "app", type: "frontier", label: "落地" },
   ];
 
   const byId = {};
@@ -166,8 +194,15 @@
   let tx = 0;
   let ty = 0;
   let selected = "mlp";
+  let filter = "all";
+  let pathTimer = null;
   let drag = null;
   let pan = null;
+
+  const PATH = [
+    "data", "rep", "neuron", "mlp", "loss", "backprop", "optimizer",
+    "lr", "overfit", "general", "foundation", "generative", "app",
+  ];
 
   const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
 
@@ -236,7 +271,8 @@
       const { d, mid } = pathFor(a, b, e);
       const path = make("path", {
         d,
-        class: `map-edge ${e.type}${near.has(e.from) && near.has(e.to) ? " is-on" : ""}`,
+        class: `map-edge ${e.type}${e.feedback ? " feedback" : ""}${near.has(e.from) && near.has(e.to) ? " is-on" : ""}`,
+        "data-type": e.type,
         "marker-end": "url(#mapArrow)",
       });
       edgesLayer.appendChild(path);
@@ -245,6 +281,7 @@
           x: mid[0],
           y: mid[1] - 7,
           class: "edge-label",
+          "data-type": e.type,
           "text-anchor": "middle",
         });
         label.textContent = e.label;
@@ -261,6 +298,7 @@
         class: `map-node${selected === n.id ? " is-on" : ""}${near.has(n.id) ? "" : " is-dim"}`,
         transform: `translate(${n.x} ${n.y})`,
         "data-id": n.id,
+        "data-type": n.type,
         tabindex: "0",
         role: "button",
         "aria-label": `${n.title}：${n.sub}`,
@@ -294,7 +332,7 @@
     const n = byId[selected];
     const type = TYPE_LABEL[n.type] || "";
     detail.innerHTML = `
-      <div class="md-kicker"><span>节点 ${String(n.n).padStart(2, "0")} / ${NODES.length}</span><em>${type}</em></div>
+      <div class="md-kicker"><span>节点 ${String(n.n).padStart(2, "0")} / ${NODES.length}</span><em>${type} · 教材 ${n.ch}</em></div>
       <div class="md-head"><h3>${n.title}</h3><span>${n.en}</span></div>
       <p class="md-one">${n.one}</p>
       <div class="md-grid">
@@ -305,12 +343,71 @@
     `;
   }
 
-  function select(id) {
+  function select(id, keepPlaying) {
     if (!byId[id]) return;
+    if (!keepPlaying) stopPlay();
     selected = id;
     renderEdges();
     renderNodes();
     renderDetail();
+    applyFilter();
+    document.querySelectorAll("#mapIndex button").forEach((b) => {
+      b.classList.toggle("is-on", b.dataset.index === id);
+    });
+  }
+
+  function renderIndex() {
+    const box = document.getElementById("mapIndex");
+    if (!box) return;
+    box.innerHTML = NODES.map(
+      (n) => `<button type="button" data-index="${n.id}" style="--c:${typeColor(n.type)}"${
+        n.id === selected ? ' class="is-on"' : ""
+      }><b>${String(n.n).padStart(2, "0")}</b><span>${n.title}</span></button>`
+    ).join("");
+  }
+
+  function applyFilter() {
+    nodesLayer.querySelectorAll(".map-node").forEach((g) => {
+      g.classList.toggle("is-filtered", filter !== "all" && g.dataset.type !== filter);
+    });
+    edgesLayer.querySelectorAll(".map-edge, .edge-label").forEach((el) => {
+      el.classList.toggle("is-filtered", filter !== "all" && el.dataset.type !== filter);
+    });
+  }
+
+  function stopPlay() {
+    if (pathTimer) {
+      clearTimeout(pathTimer);
+      pathTimer = null;
+    }
+    const btn = document.getElementById("mapPlay");
+    if (btn) {
+      btn.classList.remove("is-playing");
+      btn.setAttribute("aria-pressed", "false");
+      btn.textContent = "▶ 沿主线走一遍";
+    }
+  }
+
+  function startPlay() {
+    stopPlay();
+    filter = "all";
+    document.querySelectorAll("[data-filter]").forEach((b) => b.classList.toggle("is-on", b.dataset.filter === "all"));
+    const btn = document.getElementById("mapPlay");
+    if (!btn) return;
+    let i = 0;
+    btn.classList.add("is-playing");
+    btn.setAttribute("aria-pressed", "true");
+    const step = () => {
+      select(PATH[i], true);
+      btn.textContent = `⏸ 暂停 · ${i + 1}/${PATH.length}`;
+      i++;
+      if (i < PATH.length) {
+        pathTimer = setTimeout(step, 1350);
+      } else {
+        pathTimer = setTimeout(stopPlay, 1500);
+      }
+    };
+    step();
   }
 
   function applyTransform() {
@@ -435,9 +532,41 @@
     });
   });
 
+  document.querySelectorAll("[data-filter]").forEach((b) => {
+    b.addEventListener("click", () => {
+      stopPlay();
+      filter = b.dataset.filter;
+      document.querySelectorAll("[data-filter]").forEach((x) => x.classList.toggle("is-on", x === b));
+      if (filter !== "all") {
+        const first = NODES.find((n) => n.type === filter);
+        if (first) select(first.id);
+      } else {
+        applyFilter();
+      }
+    });
+  });
+
+  const playBtn = document.getElementById("mapPlay");
+  if (playBtn) {
+    playBtn.addEventListener("click", () => {
+      if (pathTimer) stopPlay();
+      else startPlay();
+    });
+  }
+
+  const indexBox = document.getElementById("mapIndex");
+  if (indexBox) {
+    indexBox.addEventListener("click", (e) => {
+      const b = e.target.closest("[data-index]");
+      if (b) select(b.dataset.index);
+    });
+  }
+
   /* 初始化 */
   applyTransform();
   renderEdges();
   renderNodes();
   renderDetail();
+  renderIndex();
+  applyFilter();
 })();

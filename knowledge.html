@@ -1,0 +1,180 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>知识串联 · 姚佳男</title>
+<meta name="description" content="把《人工智能通识》二十章串成一条线：从智能的定义，到知识与学习，再到神经网络与大模型。" />
+<meta name="author" content="姚佳男" />
+<meta name="theme-color" content="#08080a" />
+<link rel="stylesheet" href="assets/style.css" />
+<link rel="stylesheet" href="assets/knowledge.css" />
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><rect width='100' height='100' rx='22' fill='%2308080a'/><text x='50' y='69' font-size='54' font-family='serif' font-weight='600' fill='%23e7d3b3' text-anchor='middle'>串</text></svg>" />
+</head>
+<body class="page-knowledge">
+
+<header class="nav nav--solid">
+  <a class="brand" href="index.html" aria-label="回到首页">
+    <span class="brand-seal">姚</span>
+    <span class="brand-text">姚佳男<em>Yao Jianan</em></span>
+  </a>
+  <nav class="nav-links" aria-label="主导航">
+    <a href="index.html">首页</a>
+    <a href="painting.html">AI 画坊</a>
+    <a href="knowledge.html" class="is-current">知识串联</a>
+    <a href="homework.html">作业</a>
+  </nav>
+  <a class="nav-meta" href="homework.html#hw2">从 MLP 开始 <span>→</span></a>
+</header>
+
+<main class="page">
+  <div class="wrap">
+
+    <section class="page-head">
+      <p class="eyebrow"><span class="pulse"></span> 03 / KNOWLEDGE MAP</p>
+      <h1>二十章，<em>其实是同一条线。</em></h1>
+      <p class="sub">
+        教材按章节讲，考试按知识点考，但知识本身是连着的。先看下面这张概念地图，
+        把「数据 → 模型 → 训练 → 泛化 → 应用」连成一条线；再往下点任意一章，
+        看它从哪来、又通向哪。
+      </p>
+    </section>
+
+    <!-- 概念地图 -->
+    <section class="concept-section" id="concept-map" aria-label="课程概念地图">
+      <div class="map-panel">
+        <div class="map-top">
+          <div>
+            <p class="map-kicker">CONCEPT MAP · 16 个节点 · 18 条关系</p>
+            <h2>从数据到应用，知识是这样连起来的</h2>
+          </div>
+          <div class="map-tools" role="group" aria-label="地图控制">
+            <button type="button" data-map="in" aria-label="放大">＋</button>
+            <button type="button" data-map="out" aria-label="缩小">－</button>
+            <button type="button" data-map="reset" aria-label="重置视角">重置</button>
+          </div>
+        </div>
+
+        <div class="map-filters">
+          <div class="map-chips" role="group" aria-label="按知识层筛选">
+            <button type="button" class="is-on" data-filter="all">全部 <b>16</b></button>
+            <button type="button" data-filter="data">数据与表示 <b>3</b></button>
+            <button type="button" data-filter="model">模型与结构 <b>3</b></button>
+            <button type="button" data-filter="train">训练与优化 <b>4</b></button>
+            <button type="button" data-filter="eval">评价与泛化 <b>3</b></button>
+            <button type="button" data-filter="frontier">前沿与应用 <b>3</b></button>
+          </div>
+          <button type="button" class="map-play" id="mapPlay" aria-pressed="false">▶ 沿主线走一遍</button>
+        </div>
+
+        <div class="map-canvas" id="mapCanvas">
+          <svg id="conceptSvg" viewBox="0 0 1200 700" role="img" aria-label="人工智能课程概念地图：数据、表示、规则与知识、神经元、MLP、网络结构、损失、反向传播、优化器、学习率、过拟合、泛化、训练验证测试、大模型、生成模型与应用">
+            <defs>
+              <marker id="mapArrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+                <path d="M0,0 L10,5 L0,10 z" fill="#c9a87c" opacity="0.75"></path>
+              </marker>
+            </defs>
+            <g id="mapViewport">
+              <g id="mapEdges"></g>
+              <g id="mapNodes"></g>
+            </g>
+          </svg>
+          <div class="map-tip" id="mapTip" hidden></div>
+        </div>
+        <p class="map-mobile-hint">手机：在图上左右拖动，或点下方节点索引</p>
+
+        <div class="map-legend" aria-hidden="true">
+          <span><i style="--c:#c9a87c"></i>数据 / 表示</span>
+          <span><i style="--c:#8aa4c8"></i>模型 / 结构</span>
+          <span><i style="--c:#7fb8a8"></i>训练 / 优化</span>
+          <span><i style="--c:#c98a9a"></i>评价 / 泛化</span>
+          <span><i style="--c:#d8c8a8"></i>前沿 / 应用</span>
+          <span class="dash-key">→ 箭头 = 方向 · ┄ 虚线 = 反馈 / 评估</span>
+          <em>拖动节点 · 空白处拖动 · 滚轮缩放 · 手机横向拖动</em>
+        </div>
+
+        <div class="map-index" id="mapIndex" aria-label="知识地图节点索引"></div>
+
+        <div class="map-detail" id="mapDetail" aria-live="polite"></div>
+      </div>
+    </section>
+
+    <!-- 一句话串起来 -->
+    <section class="thesis" aria-label="一句话串起二十章">
+      <p class="thesis-k">一句话串起来</p>
+      <p class="thesis-text">
+        先问<strong>智能是什么</strong>（1–3），再看人怎样试图把它造出来（4–9）；
+        造不出来就换两条路——把知识写进去（10），或让机器从数据里自己学（11–14）；
+        学习落到<strong>神经网络</strong>上（15–17），越堆越深（18），也越难解释、越吃数据（19）；
+        规模大到一定程度，<strong>大模型与生成式 AI</strong> 就出现了（20），再往外走向视觉、语言、机器人与艺术。
+      </p>
+    </section>
+
+    <!-- 四条暗线 -->
+    <section class="threads" aria-label="四条暗线">
+      <article class="thread">
+        <span class="thread-no">01</span>
+        <h2>表示</h2>
+        <p>符号 → 特征 → 嵌入 → token。AI 的每一次进步，几乎都先换了一种「怎么表示世界」的方法。</p>
+      </article>
+      <article class="thread">
+        <span class="thread-no">02</span>
+        <h2>学习</h2>
+        <p>规则 → 统计 → 梯度 → 预训练。从人写规则，到人设计「让机器自己找规则」的机制。</p>
+      </article>
+      <article class="thread">
+        <span class="thread-no">03</span>
+        <h2>评价</h2>
+        <p>准确率 → 泛化 → 鲁棒 → 对齐。能答对不够，还要在没见过的世界里不出事。</p>
+      </article>
+      <article class="thread">
+        <span class="thread-no">04</span>
+        <h2>交互</h2>
+        <p>分类 → 生成 → 对话 → 行动。AI 从「判断一张图是什么」，走到「和你一起把事情做完」。</p>
+      </article>
+    </section>
+
+    <!-- 知识地图 -->
+    <section class="map-section" id="map">
+      <div class="map-head">
+        <h2>从 1 到 20：点一章，看它的前后</h2>
+        <p>左边是主线 · 右边是这一章的位置</p>
+      </div>
+
+      <div class="map">
+        <aside class="rail" id="rail" aria-label="二十章目录"></aside>
+        <article class="detail" id="detail" aria-live="polite"></article>
+      </div>
+    </section>
+
+    <!-- 应用延伸 -->
+    <section class="apps">
+      <div class="section-head">
+        <span class="no">21—36</span>
+        <h2>学完之后，这些技术长什么样</h2>
+        <p>点一张卡片，回到它的理论位置</p>
+      </div>
+      <div class="app-grid" id="appGrid"></div>
+    </section>
+
+    <section class="next">
+      <div>
+        <p class="eyebrow">NEXT</p>
+        <h2>把这条线，落到两次作业里</h2>
+        <p>作业一记录我怎样用 AI 工具；作业二从零复现一个 MLP，让第 15、16 章真正跑起来。</p>
+      </div>
+      <a class="btn btn-primary" href="homework.html">打开作业 <span>→</span></a>
+    </section>
+
+  </div>
+
+  <footer class="page-foot wrap">
+    <span>© 2026 姚佳男 · 苏州大学《人工智能通识》</span>
+    <span><a href="painting.html">← 回到 AI 画坊</a></span>
+  </footer>
+</main>
+
+<script src="assets/js/map.js"></script>
+<script src="assets/js/knowledge.js"></script>
+</body>
+</html>
