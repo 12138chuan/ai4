@@ -1,0 +1,34 @@
+先看这里
+==============================
+
+一、本地打开
+双击 index.html 就能看。
+也可以双击 start.bat（推荐，会开本地服务器）。
+
+不要直接在压缩包里双击 index.html，要先解压。
+
+二、上传到 GitHub 的 ai4
+1. 打开 https://github.com/12138chuan/ai4
+2. Add file → Upload files
+3. 把本文件夹里的所有内容一起拖进去（不要拖 yao-site 这个外层文件夹）
+4. 写 initial site，点 Commit changes
+5. 等 1–2 分钟，打开 https://12138chuan.github.io/ai4/
+
+三、徐若晗画风（真模型）
+需要 SiliconFlow API Key：
+1. https://cloud.siliconflow.cn/account/ak 注册并创建 Key
+2. AI 画坊 → 徐若晗画风 → 粘贴 Key
+3. 选 Kolors 文生图；或选 Qwen Edit + 上传一张手稿做风格参考
+4. 点「用真模型生成」
+
+Key 只存在你的浏览器，不会写进网站。
+不要把 Key 发到聊天、截图或仓库里。
+
+四、文件说明
+index.html       首页
+painting.html    AI 画坊
+knowledge.html   知识地图
+homework.html    两次作业
+assets/          样式、脚本、壁纸
+homework/mlp/    MLP 实验室
+mlp-quest/       小 P 的 MLP 小游戏

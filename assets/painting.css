@@ -86,6 +86,117 @@ textarea#prompt::placeholder { color: #6d675d; }
 }
 .chips button:hover { border-color: rgba(201, 168, 124, 0.6); color: var(--cream); background: rgba(201, 168, 124, 0.07); }
 
+.xrh-btn {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  width: 100%;
+  margin-top: 11px;
+  padding: 12px 14px;
+  border: 1px solid rgba(201, 168, 124, 0.55);
+  background:
+    linear-gradient(115deg, rgba(201, 168, 124, 0.18), rgba(201, 168, 124, 0.03) 65%);
+  text-align: left;
+  transition: border-color 0.3s, background 0.3s, transform 0.35s var(--ease);
+}
+.xrh-btn:hover { border-color: var(--gold-2); transform: translateY(-1px); }
+.xrh-btn.is-on {
+  border-color: var(--gold-2);
+  background:
+    linear-gradient(115deg, rgba(201, 168, 124, 0.3), rgba(201, 168, 124, 0.08) 70%);
+  box-shadow: 0 0 0 3px rgba(201, 168, 124, 0.08);
+}
+.xrh-badge {
+  flex: none;
+  width: 32px;
+  height: 32px;
+  display: grid;
+  place-items: center;
+  border-radius: 50%;
+  background: var(--gold-2);
+  color: #0a0a0c;
+  font-size: 15px;
+}
+.xrh-text { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
+.xrh-text b { font-family: var(--serif); font-size: 17px; font-weight: 600; letter-spacing: 0.06em; color: var(--cream); }
+.xrh-text em { font-style: normal; font-size: 9px; letter-spacing: 0.1em; color: var(--muted); }
+.xrh-arrow { margin-left: auto; color: var(--gold); font-size: 16px; transition: transform 0.35s var(--ease); }
+.xrh-btn:hover .xrh-arrow { transform: translateX(4px); }
+.xrh-note { margin-top: 5px; font-size: 8.5px; line-height: 1.65; color: var(--muted); }
+.xrh-settings {
+  border: 0;
+  background: none;
+  padding: 0;
+  color: var(--gold);
+  font-size: inherit;
+  border-bottom: 1px solid rgba(201, 168, 124, 0.35);
+}
+
+.ai-panel {
+  margin-top: 9px;
+  padding: 14px;
+  border: 1px solid rgba(201, 168, 124, 0.35);
+  background: rgba(201, 168, 124, 0.04);
+}
+.ai-panel-head {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 10px;
+  margin-bottom: 11px;
+}
+.ai-panel-head b { font-size: 11px; font-weight: 500; color: var(--cream); letter-spacing: 0.04em; }
+.ai-panel-head span { font-size: 8px; color: var(--muted); letter-spacing: 0.06em; }
+.ai-field { display: flex; flex-direction: column; gap: 4px; margin-bottom: 8px; }
+.ai-field > span {
+  display: flex;
+  justify-content: space-between;
+  gap: 8px;
+  font-size: 8.5px;
+  letter-spacing: 0.08em;
+  color: var(--gold);
+  text-transform: uppercase;
+}
+.ai-field > span a { color: var(--gold-2); text-transform: none; border-bottom: 1px solid rgba(201, 168, 124, 0.4); }
+.ai-field input,
+.ai-field select {
+  width: 100%;
+  height: 34px;
+  padding: 0 9px;
+  border: 1px solid var(--line);
+  border-radius: 0;
+  background: rgba(6, 6, 9, 0.65);
+  color: var(--cream);
+  font-size: 11px;
+}
+.ai-field input:focus,
+.ai-field select:focus { outline: none; border-color: rgba(201, 168, 124, 0.65); }
+.ai-field input[type="file"] { padding: 6px; font-size: 9px; color: var(--muted); }
+.ai-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+.ai-actions { display: flex; align-items: center; gap: 12px; margin-top: 3px; }
+.ai-main {
+  flex: 1;
+  height: 38px;
+  border: 1px solid var(--gold);
+  background: var(--cream);
+  color: #0a0a0c;
+  font-size: 11px;
+  letter-spacing: 0.06em;
+  transition: background 0.25s, transform 0.3s var(--ease);
+}
+.ai-main:hover { background: var(--gold-2); transform: translateY(-1px); }
+.ai-main[disabled] { opacity: 0.5; pointer-events: none; }
+.ai-link {
+  border: 0;
+  background: none;
+  padding: 0;
+  color: var(--muted);
+  font-size: 9px;
+  letter-spacing: 0.04em;
+}
+.ai-link:hover { color: var(--cream-2); }
+.ai-status { margin-top: 8px; font-size: 8.5px; line-height: 1.6; color: var(--muted); word-break: break-all; }
+
 /* 画风 */
 .styles { display: grid; grid-template-columns: 1fr 1fr; gap: 7px; }
 .style-btn {
@@ -550,5 +661,6 @@ textarea#prompt::placeholder { color: #6d675d; }
   .empty-frame p { font-size: 16px; }
   .empty-frame small { font-size: 9.5px; }
   .field-row { grid-template-columns: 1fr; }
+  .ai-grid { grid-template-columns: 1fr; }
   .download { padding: 6px 8px; }
 }

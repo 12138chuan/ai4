@@ -63,6 +63,42 @@
           </div>
         </div>
 
+        <button type="button" class="xrh-btn" id="xrhBtn" aria-expanded="false" aria-controls="aiPanel">
+          <span class="xrh-badge">AI</span>
+          <span class="xrh-text"><b>徐若晗画风</b><em>真模型 · 动画手稿 · 需 API Key</em></span>
+          <span class="xrh-arrow">→</span>
+        </button>
+        <p class="xrh-note">真模型生成 · Key 只存本机 · <button type="button" id="aiSettings" class="xrh-settings">设置</button></p>
+
+        <div class="ai-panel" id="aiPanel" hidden>
+          <div class="ai-panel-head">
+            <b>接真实生图模型</b>
+            <span>硅基流动 · 国内可访问</span>
+          </div>
+          <label class="ai-field">
+            <span>API Key <a href="https://cloud.siliconflow.cn/account/ak" target="_blank" rel="noopener">去拿 Key ↗</a></span>
+            <input id="sfKey" type="password" placeholder="sk-..." autocomplete="off" spellcheck="false" />
+          </label>
+          <div class="ai-grid">
+            <label class="ai-field">
+              <span>模型</span>
+              <select id="sfModel">
+                <option value="Kwai-Kolors/Kolors">Kolors · 文生图</option>
+                <option value="Qwen/Qwen-Image-Edit-2509">Qwen Edit · 参考手稿</option>
+              </select>
+            </label>
+            <label class="ai-field">
+              <span>参考手稿（可选）</span>
+              <input id="sfRef" type="file" accept="image/*" />
+            </label>
+          </div>
+          <div class="ai-actions">
+            <button type="button" class="ai-main" id="aiGenerate">用真模型生成</button>
+            <button type="button" class="ai-link" id="aiClear">清除 Key</button>
+          </div>
+          <p class="ai-status" id="aiStatus">Key 只保存在本机 localStorage；生成会消耗你的额度。</p>
+        </div>
+
         <fieldset class="field">
           <legend>画风</legend>
           <div class="styles" id="styles"><!-- JS 生成 --></div>

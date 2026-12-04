@@ -130,10 +130,10 @@
     return arr[Math.floor(rnd() * arr.length) % arr.length];
   }
 
-  function loadImg(src, timeout = 80000) {
+  function loadImg(src, timeout = 80000, cors = true) {
     return new Promise((resolve, reject) => {
       const img = new Image();
-      img.crossOrigin = "anonymous";
+      if (cors) img.crossOrigin = "anonymous";
       let done = false;
       const timer = setTimeout(() => {
         if (!done) {
@@ -248,6 +248,15 @@
       scene: "doodle",
       desc: "蓝色圆珠笔速写，单色线条，速写本纸张，手绘涂鸦",
       palette: ["#1d3557", "#3d5a80", "#7f9fbf", "#c96b5a", "#f3ecdf", "#fbf7ef"],
+    },
+    xrh: {
+      name: "徐若晗画风",
+      en: "xrh",
+      paper: true,
+      scene: "doodle",
+      special: true,
+      desc: "彩色铅笔手稿，多色抖线，手写标题与对白，手账涂鸦，奶油纸张",
+      palette: ["#4a3f3a", "#c94f3d", "#d9a441", "#7f9b5e", "#f3e7d7", "#fbf7ef"],
     },
   };
 
@@ -1204,6 +1213,8 @@
   function paintSketch(P) {
     const { W, H, pal, rnd, prompt } = P;
     const pen = P.style === "pen";
+    const xrh = P.style === "xrh";
+    const blue = "#3d6fa5";
     const ink = pal[0];
     const accent = pen ? pal[1] : pal[1];
     const second = pen ? pal[2] : pal[2];
@@ -1219,6 +1230,23 @@
     const headY = H * 0.43;
     const headRy = headR * 1.18;
     const shoulderY = H * 0.78;
+
+    const rainbowStroke = (path, width, alpha) => {
+      const cols = [ink, accent, blue, third, second];
+      for (let k = 0; k < 2; k++) {
+        const col = cols[(k + Math.floor(rnd() * cols.length)) % cols.length];
+        ctx.save();
+        ctx.translate((rnd() - 0.5) * 3.4, (rnd() - 0.5) * 3.4);
+        ctx.strokeStyle = rgba(col, alpha * (k ? 0.5 : 0.9));
+        ctx.lineWidth = width * (k ? 0.7 : 1);
+        ctx.stroke(path);
+        ctx.restore();
+      }
+    };
+    const outline = (path, width, alpha) => {
+      if (xrh) rainbowStroke(path, width, alpha);
+      else handStroke(path, ink, width, alpha, rnd, 2);
+    };
 
     /* 纸张 */
     ctx.fillStyle = paper;
@@ -1264,13 +1292,15 @@
       const [x0, y0, x1, y1] = bbox;
       ctx.save();
       ctx.clip(path);
-      for (let i = 0; i < 130; i++) {
+      const cols = xrh ? [ink, accent, blue, third, second] : [accent, second, third, paper];
+      const count = xrh ? 280 : 130;
+      for (let i = 0; i < count; i++) {
         const x = x0 + rnd() * (x1 - x0);
         const y = y0 + rnd() * (y1 - y0);
-        const len = 16 + rnd() * 55;
-        const col = [accent, second, third, paper][i % 4];
-        ctx.strokeStyle = rgba(col, 0.1 + rnd() * 0.16);
-        ctx.lineWidth = 1.2 + rnd() * 2.2;
+        const len = 16 + rnd() * 62;
+        const col = cols[i % cols.length];
+        ctx.strokeStyle = rgba(col, (xrh ? 0.14 : 0.1) + rnd() * 0.2);
+        ctx.lineWidth = 1.2 + rnd() * 2.4;
         ctx.beginPath();
         ctx.moveTo(x, y);
         ctx.quadraticCurveTo(x + 6, y + len * 0.5, x + (rnd() - 0.5) * 26, y + len);
@@ -1279,12 +1309,72 @@
       ctx.restore();
     };
 
-    ctx.save();
-    ctx.fillStyle = rgba(hair, 0.82);
-    ctx.fill(hairBack);
-    ctx.restore();
-    pencilHatch(hairBack, hair, 1.0, [cx - headR * 1.4, headY - headRy * 1.15, cx + headR * 1.4, shoulderY], rnd, -1.1);
-    addHairTexture(hairBack, [cx - headR * 1.4, headY - headRy * 1.1, cx + headR * 1.4, shoulderY]);
+    if (xrh) {
+      ctx.save();
+      ctx.fillStyle = rgba(mixc(paper, "#d3b596", 0.55), 0.68);
+      ctx.fill(hairBack);
+      ctx.restore();
+      pencilHatch(hairBack, mixc(ink, "#8a5a3f", 0.45), 0.55, [cx - headR * 1.4, headY - headRy * 1.1, cx + headR * 1.4, shoulderY], rnd, -1.1);
+      addHairTexture(hairBack, [cx - headR * 1.4, headY - headRy * 1.1, cx + headR * 1.4, shoulderY]);
+      ctx.save();
+      ctx.clip(hairBack);
+      const strandCols = [ink, accent, blue, third, second];
+      for (let i = 0; i < 58; i++) {
+        const sx = cx + (rnd() - 0.5) * headR * 2.2;
+        const sy = headY - headRy * 0.85 + rnd() * headRy * 0.2;
+        const ex = sx + (rnd() - 0.5) * headR * 0.7;
+        const ey = shoulderY + H * 0.01;
+        ctx.strokeStyle = rgba(strandCols[i % strandCols.length], 0.18 + rnd() * 0.22);
+        ctx.lineWidth = 1.3 + rnd() * 2.2;
+        ctx.beginPath();
+        ctx.moveTo(sx, sy);
+        ctx.quadraticCurveTo(sx + (rnd() - 0.5) * headR * 0.5, headY + headRy * 0.4, ex, ey);
+        ctx.stroke();
+      }
+      ctx.restore();
+      rainbowStroke(hairBack, 2.6, 0.8);
+
+      // 两侧的发片，把脸框起来
+      for (const side of [-1, 1]) {
+        const panel = new Path2D();
+        panel.moveTo(cx + side * headR * 0.6, headY - headRy * 0.85);
+        panel.bezierCurveTo(
+          cx + side * headR * 1.12,
+          headY - headRy * 0.4,
+          cx + side * headR * 1.16,
+          headY + headRy * 0.45,
+          cx + side * headR * 0.85,
+          shoulderY
+        );
+        panel.lineTo(cx + side * headR * 0.98, shoulderY);
+        panel.bezierCurveTo(
+          cx + side * headR * 1.02,
+          headY + headRy * 0.5,
+          cx + side * headR * 0.96,
+          headY - headRy * 0.2,
+          cx + side * headR * 0.6,
+          headY - headRy * 0.85
+        );
+        panel.closePath();
+        ctx.fillStyle = rgba(mixc(paper, "#d3b596", 0.55), 0.6);
+        ctx.fill(panel);
+        addHairTexture(panel, [
+          cx + side * headR * 0.6,
+          headY - headRy * 0.85,
+          cx + side * headR * 1.18,
+          shoulderY,
+        ]);
+        rainbowStroke(panel, 2.2, 0.7);
+      }
+    } else {
+      ctx.save();
+      ctx.fillStyle = rgba(hair, 0.82);
+      ctx.fill(hairBack);
+      ctx.restore();
+      pencilHatch(hairBack, hair, 1.0, [cx - headR * 1.4, headY - headRy * 1.15, cx + headR * 1.4, shoulderY], rnd, -1.1);
+      addHairTexture(hairBack, [cx - headR * 1.4, headY - headRy * 1.1, cx + headR * 1.4, shoulderY]);
+      handStroke(hairBack, ink, 2.6, 0.8, rnd, 2);
+    }
     // 彩铅挑染：几缕珊瑚 / 芥末 / 灰绿
     ctx.save();
     ctx.clip(hairBack);
@@ -1300,7 +1390,6 @@
       ctx.stroke();
     }
     ctx.restore();
-    handStroke(hairBack, ink, 2.6, 0.8, rnd, 2);
 
     // 两侧长发
     for (const side of [-1, 1]) {
@@ -1314,8 +1403,13 @@
         cx + side * headR * 0.78,
         shoulderY + H * 0.015
       );
-      handStroke(lock, hair, 9, 0.55, rnd, 1);
-      handStroke(lock, ink, 1.6, 0.35, rnd, 1);
+      if (xrh) {
+        handStroke(lock, mixc(paper, "#d3b596", 0.55), 16, 0.55, rnd, 1);
+        rainbowStroke(lock, 2.2, 0.45);
+      } else {
+        handStroke(lock, hair, 9, 0.55, rnd, 1);
+        handStroke(lock, ink, 1.6, 0.35, rnd, 1);
+      }
     }
 
     /* 脖子 */
@@ -1327,7 +1421,7 @@
     neck.closePath();
     ctx.fillStyle = skin;
     ctx.fill(neck);
-    handStroke(neck, ink, 2.2, 0.65, rnd, 2);
+    outline(neck, 2.2, 0.65);
 
     /* 肩膀与毛衣 */
     const body = new Path2D();
@@ -1338,8 +1432,14 @@
     body.lineTo(cx + W * 0.1, shoulderY - H * 0.01);
     body.bezierCurveTo(cx + W * 0.2, shoulderY + H * 0.01, cx + W * 0.28, shoulderY + H * 0.03, cx + W * 0.29, H);
     body.closePath();
-    pencilFill(body, sweater, 0.55, [cx - W * 0.3, shoulderY - H * 0.1, cx + W * 0.3, H], rnd, -0.6);
-    handStroke(body, ink, 2.4, 0.75, rnd, 2);
+    if (xrh) {
+      ctx.fillStyle = rgba(mixc(paper, "#e5d1bd", 0.3), 0.35);
+      ctx.fill(body);
+      pencilHatch(body, third, 0.7, [cx - W * 0.3, shoulderY - H * 0.1, cx + W * 0.3, H], rnd, -0.6);
+    } else {
+      pencilFill(body, sweater, 0.55, [cx - W * 0.3, shoulderY - H * 0.1, cx + W * 0.3, H], rnd, -0.6);
+    }
+    outline(body, 2.4, 0.75);
 
     // 领口
     const collar = new Path2D();
@@ -1404,13 +1504,33 @@
     ctx.fill(pend);
     handStroke(pend, accent, 1, 0.5, rnd, 1);
 
+    if (xrh) {
+      ctx.save();
+      ctx.translate(cx, shoulderY + H * 0.13);
+      ctx.rotate(-0.05);
+      ctx.font = `700 ${Math.round(H * 0.05)}px "Segoe Print","KaiTi",cursive`;
+      ctx.textAlign = "center";
+      const word = "me";
+      const cols = [blue, accent];
+      let total = 0;
+      for (const ch of word) total += ctx.measureText(ch).width + 4;
+      let wx = -total / 2;
+      for (let i = 0; i < word.length; i++) {
+        const ch = word[i];
+        ctx.fillStyle = rgba(cols[i % cols.length], 0.7);
+        ctx.fillText(ch, wx + ctx.measureText(ch).width / 2, 0);
+        wx += ctx.measureText(ch).width + 4;
+      }
+      ctx.restore();
+    }
+
     /* 脸 */
     const faceY = headY + headRy * 0.1;
     const face = sketchEllipse(cx, faceY, headR * 0.98, headRy * 0.98, rnd, 0.016);
     ctx.fillStyle = skin;
     ctx.fill(face);
     pencilHatch(face, mixc(skin, "#d99b7d", 0.4), 0.5, [cx - headR, faceY - headRy, cx + headR, faceY + headRy], rnd, -0.9);
-    handStroke(face, ink, 2.4, 0.8, rnd, 2);
+    outline(face, 2.4, 0.8);
 
     /* 刘海：一片有弧度的发片 + 几根发丝 */
     const fringe = new Path2D();
@@ -1426,14 +1546,20 @@
     for (let i = 0; i < fsteps; i++) {
       const x1 = fr - (i / fsteps) * (fr - fl);
       const x2 = fr - ((i + 1) / fsteps) * (fr - fl);
-      fringe.quadraticCurveTo((x1 + x2) / 2, fbot + (i % 2 ? 20 : 10), x2, fbot + (i % 2 ? 4 : 12));
+      fringe.quadraticCurveTo((x1 + x2) / 2, fbot + (i % 2 ? 40 : 4), x2, fbot + (i % 2 ? 0 : 24));
     }
     fringe.closePath();
-    ctx.fillStyle = rgba(hair, 0.88);
-    ctx.fill(fringe);
-    pencilHatch(fringe, hair, 1.1, [cx - headR * 1.1, headY - headRy * 1.05, cx + headR * 1.1, fbot + 25], rnd, -1.2);
-    addHairTexture(fringe, [cx - headR * 1.05, headY - headRy * 1.02, cx + headR * 1.05, fbot + 20]);
-    handStroke(fringe, ink, 2.6, 0.82, rnd, 2);
+    if (xrh) {
+      ctx.fillStyle = rgba(mixc(paper, "#d3b596", 0.55), 0.68);
+      ctx.fill(fringe);
+      addHairTexture(fringe, [cx - headR * 1.05, headY - headRy * 1.02, cx + headR * 1.05, fbot + 20]);
+    } else {
+      ctx.fillStyle = rgba(hair, 0.88);
+      ctx.fill(fringe);
+      pencilHatch(fringe, hair, 1.1, [cx - headR * 1.1, headY - headRy * 1.05, cx + headR * 1.1, fbot + 25], rnd, -1.2);
+      addHairTexture(fringe, [cx - headR * 1.05, headY - headRy * 1.02, cx + headR * 1.05, fbot + 20]);
+    }
+    outline(fringe, 2.6, 0.82);
 
     // 几根翘起来的头发
     for (let i = 0; i < 6; i++) {
@@ -1443,7 +1569,8 @@
       const sy = headY - headRy * (0.92 + rnd() * 0.12);
       fly.moveTo(sx, sy);
       fly.quadraticCurveTo(sx + side * 22, sy - 34, sx + side * (34 + rnd() * 22), sy - 52);
-      handStroke(fly, ink, 1.4, 0.35, rnd, 1);
+      if (xrh) rainbowStroke(fly, 1.4, 0.4);
+      else handStroke(fly, ink, 1.4, 0.35, rnd, 1);
     }
 
     for (let i = 0; i < 8; i++) {
@@ -1554,10 +1681,21 @@
     const tsize = title.length > 6 ? H * 0.06 : H * 0.085;
     ctx.font = `700 ${Math.round(tsize)}px "Segoe Print","Comic Sans MS","KaiTi",cursive`;
     ctx.textAlign = "left";
-    ctx.fillStyle = rgba(accent, 0.5);
-    ctx.fillText(title, 4, 4);
-    ctx.fillStyle = rgba(ink, 0.82);
-    ctx.fillText(title, 0, 0);
+    if (xrh) {
+      const cols = [ink, accent, blue, third, second];
+      let tx = 0;
+      for (let i = 0; i < title.length; i++) {
+        const ch = title[i];
+        ctx.fillStyle = rgba(cols[i % cols.length], 0.85);
+        ctx.fillText(ch, tx, (rnd() - 0.5) * 3);
+        tx += ctx.measureText(ch).width + 2;
+      }
+    } else {
+      ctx.fillStyle = rgba(accent, 0.5);
+      ctx.fillText(title, 4, 4);
+      ctx.fillStyle = rgba(ink, 0.82);
+      ctx.fillText(title, 0, 0);
+    }
     // 下划线
     ctx.strokeStyle = rgba(second, 0.6);
     ctx.lineWidth = 2;
@@ -1582,7 +1720,7 @@
     const bub = sketchEllipse(bx, by, brx, bry, rnd, 0.03);
     ctx.fillStyle = rgba(paper, 0.96);
     ctx.fill(bub);
-    handStroke(bub, ink, 2.2, 0.7, rnd, 2);
+    outline(bub, 2.2, 0.7);
 
     // 气泡尾巴
     const tail = new Path2D();
@@ -1694,6 +1832,68 @@
     catTail.moveTo(catX + cs * 0.9, catY + cs * 0.9);
     catTail.bezierCurveTo(catX + cs * 1.6, catY + cs * 0.8, catX + cs * 1.55, catY + cs * 0.3, catX + cs * 1.1, catY + cs * 0.45);
     handStroke(catTail, ink, 2, 0.6, rnd, 1);
+
+    if (/生日/.test(prompt)) {
+      const hatX = cx + headR * 0.6;
+      const hatY = headY - headRy * 0.98;
+      const hat = new Path2D();
+      hat.moveTo(hatX - 38, hatY + 42);
+      hat.lineTo(hatX, hatY - 70);
+      hat.lineTo(hatX + 38, hatY + 42);
+      hat.closePath();
+      ctx.fillStyle = rgba(second, 0.45);
+      ctx.fill(hat);
+      outline(hat, 2, 0.7);
+      for (let i = 0; i < 3; i++) {
+        ctx.strokeStyle = rgba(accent, 0.35);
+        ctx.lineWidth = 2;
+        ctx.beginPath();
+        ctx.moveTo(hatX - 26 + i * 12, hatY + 20 - i * 8);
+        ctx.lineTo(hatX + 26 - i * 12, hatY + 20 - i * 8);
+        ctx.stroke();
+      }
+      ctx.fillStyle = rgba(accent, 0.7);
+      ctx.beginPath();
+      ctx.arc(hatX, hatY - 76, 9, 0, Math.PI * 2);
+      ctx.fill();
+    }
+
+    if (xrh) {
+      // 右侧的笔：让画面像一张摊开的速写本
+      ctx.save();
+      ctx.translate(W * 0.94, H * 0.46);
+      ctx.rotate(0.28);
+      const pw = 26;
+      const pl = H * 0.42;
+      const pen = new Path2D();
+      if (typeof pen.roundRect === "function") pen.roundRect(-pw / 2, -pl / 2, pw, pl, 7);
+      else pen.rect(-pw / 2, -pl / 2, pw, pl);
+      ctx.fillStyle = "rgba(232,162,58,0.9)";
+      ctx.fill(pen);
+      outline(pen, 2, 0.65);
+      // 笔帽
+      ctx.fillStyle = "rgba(58,52,46,0.85)";
+      ctx.fillRect(-pw / 2, -pl / 2, pw, pl * 0.28);
+      ctx.fillStyle = "rgba(201,168,124,0.8)";
+      ctx.fillRect(-pw / 2, -pl / 2 + pl * 0.28, pw, 5);
+      // 笔夹
+      ctx.strokeStyle = "rgba(40,36,32,0.8)";
+      ctx.lineWidth = 3;
+      ctx.beginPath();
+      ctx.moveTo(-pw / 2, -pl / 2 + 10);
+      ctx.lineTo(-pw / 2 - 8, -pl / 2 + 10);
+      ctx.lineTo(-pw / 2 - 8, -pl / 2 + pl * 0.2);
+      ctx.stroke();
+      // 笔尖
+      ctx.fillStyle = "rgba(201,168,124,0.9)";
+      ctx.beginPath();
+      ctx.moveTo(-pw / 2, pl / 2 - 6);
+      ctx.lineTo(pw / 2, pl / 2 - 6);
+      ctx.lineTo(0, pl / 2 + 18);
+      ctx.closePath();
+      ctx.fill();
+      ctx.restore();
+    }
 
     /* 彩铅颗粒 */
     const texCols = [hair, accent, second, third];
@@ -2016,7 +2216,7 @@
 
     if (scene === "abstract") {
       paintAbstract(P);
-    } else if (state.style === "sketch" || state.style === "pen") {
+    } else if (state.style === "sketch" || state.style === "pen" || state.style === "xrh") {
       paintSketch(P);
     } else if (state.style === "ukiyoe") {
       paintUkiyoe(P);
@@ -2088,7 +2288,7 @@
       }
     }
 
-    if (state.style !== "sketch" && state.style !== "pen") brushwork(P);
+    if (state.style !== "sketch" && state.style !== "pen" && state.style !== "xrh") brushwork(P);
     finish(P);
     seal(P);
   }
@@ -2242,6 +2442,7 @@
   /* ---------- 6. 界面 ---------- */
   function renderStyles() {
     stylesBox.innerHTML = Object.entries(STYLES)
+      .filter(([, s]) => !s.special)
       .map(
         ([k, s]) => `
         <button type="button" class="style-btn${k === state.style ? " is-on" : ""}" data-s="${k}">
@@ -2256,6 +2457,8 @@
     if (!STYLES[k]) return;
     state.style = k;
     $$(".style-btn").forEach((b) => b.classList.toggle("is-on", b.dataset.s === k));
+    const xb = document.getElementById("xrhBtn");
+    if (xb) xb.classList.toggle("is-on", k === "xrh");
     if (rerun && state.hasArt) run();
   }
 
@@ -2309,6 +2512,7 @@
       ctx.clearRect(0, 0, cv.width, cv.height);
       ctx.drawImage(img, 0, 0);
       state.hasArt = true;
+      state.lastOnlineUrl = null;
       $("#empty").hidden = true;
       $("#download").disabled = false;
       $("#status").textContent = "历史作品 · " + STYLES[h.style].name;
@@ -2326,6 +2530,7 @@
   async function run() {
     if (state.busy) return;
     state.busy = true;
+    state.lastOnlineUrl = null;
     state.prompt = (promptEl.value.trim() || "雪山日出，云海翻涌，山脚下有一片安静的湖").slice(0, 120);
     promptEl.value = state.prompt;
     syncSeed();
@@ -2408,6 +2613,291 @@
     })
   );
 
+  /* ---------- 真模型：SiliconFlow ---------- */
+  const SF_URL = "https://api.siliconflow.cn/v1/images/generations";
+  const SF_KEY_STORE = "sf_img_key";
+  const aiPanel = $("#aiPanel");
+  const aiStatus = $("#aiStatus");
+  const sfKey = $("#sfKey");
+  const sfModel = $("#sfModel");
+  const sfRef = $("#sfRef");
+  const aiGenerate = $("#aiGenerate");
+
+  function setAiStatus(text) {
+    if (aiStatus) aiStatus.textContent = text;
+  }
+  function storedKey() {
+    try {
+      return localStorage.getItem(SF_KEY_STORE) || "";
+    } catch (e) {
+      return "";
+    }
+  }
+  function currentKey() {
+    return (sfKey && sfKey.value.trim()) || storedKey();
+  }
+  function rememberKey(k) {
+    try {
+      localStorage.setItem(SF_KEY_STORE, k);
+    } catch (e) {
+      /* ignore */
+    }
+  }
+  function forgetKey() {
+    try {
+      localStorage.removeItem(SF_KEY_STORE);
+    } catch (e) {
+      /* ignore */
+    }
+  }
+
+  function openAiPanel() {
+    if (!aiPanel) return;
+    aiPanel.hidden = false;
+    if (xrhBtn) xrhBtn.setAttribute("aria-expanded", "true");
+    const k = storedKey();
+    if (k) setAiStatus("已保存 Key（尾号 " + k.slice(-4) + "）；可直接生成，或换模型 / 参考图。");
+    setTimeout(() => {
+      try {
+        sfKey.focus();
+      } catch (e) {
+        /* ignore */
+      }
+    }, 50);
+  }
+  function closeAiPanel() {
+    if (!aiPanel) return;
+    aiPanel.hidden = true;
+    if (xrhBtn) xrhBtn.setAttribute("aria-expanded", "false");
+  }
+
+  function apiSize() {
+    if (state.ratio === "1:1") return "1024x1024";
+    if (state.ratio === "16:9") return "1280x720";
+    return "960x1280";
+  }
+  function modelLabel(m) {
+    return m.indexOf("Qwen") >= 0 ? "Qwen Edit" : "Kolors";
+  }
+
+  function imageFileToDataURL(file) {
+    return new Promise((resolve, reject) => {
+      const url = URL.createObjectURL(file);
+      const img = new Image();
+      img.onload = () => {
+        try {
+          const max = 1024;
+          const sc = Math.min(1, max / Math.max(img.width, img.height));
+          const c = document.createElement("canvas");
+          c.width = Math.max(1, Math.round(img.width * sc));
+          c.height = Math.max(1, Math.round(img.height * sc));
+          c.getContext("2d").drawImage(img, 0, 0, c.width, c.height);
+          URL.revokeObjectURL(url);
+          resolve(c.toDataURL("image/jpeg", 0.88));
+        } catch (e) {
+          URL.revokeObjectURL(url);
+          reject(e);
+        }
+      };
+      img.onerror = () => {
+        URL.revokeObjectURL(url);
+        reject(new Error("参考图读取失败"));
+      };
+      img.src = url;
+    });
+  }
+
+  async function apiError(res) {
+    let text = "";
+    try {
+      text = await res.text();
+    } catch (e) {
+      /* ignore */
+    }
+    let msg = text;
+    try {
+      const j = JSON.parse(text);
+      msg = j.message || (j.error && j.error.message) || j.msg || text;
+    } catch (e) {
+      /* ignore */
+    }
+    const map = {
+      401: "API Key 无效或已过期",
+      402: "额度不足",
+      429: "额度或频率限制，稍后再试",
+      503: "模型排队 / 服务暂不可用",
+    };
+    return (map[res.status] || "HTTP " + res.status) + (msg ? " · " + String(msg).slice(0, 140) : "");
+  }
+
+  async function generateAnime() {
+    if (state.busy) return;
+    const key = currentKey();
+    if (!key) {
+      openAiPanel();
+      setAiStatus("先填 SiliconFlow API Key，再点「用真模型生成」。");
+      toast("先填 API Key，再生成。", 2600);
+      return;
+    }
+    rememberKey(key);
+    const model = sfModel.value;
+    const ref = sfRef.files && sfRef.files[0];
+    if (model.indexOf("Qwen") >= 0 && !ref) {
+      setAiStatus("Qwen Edit 需要先选一张参考手稿；或者切回 Kolors。");
+      return;
+    }
+
+    state.prompt = (promptEl.value.trim() || "一个可爱的女孩，坐在窗边，温柔地微笑").slice(0, 120);
+    const subject = state.prompt.replace(/[，,]\s*$/, "");
+    const style =
+      "anime illustration, 2D animation style, hand-drawn colored pencil and ink, soft pastel palette, wobbly colorful outlines, sketchbook paper texture, handwritten title and speech bubble, doodle stars and hearts, big expressive eyes, gentle smile, cozy sweater, high quality";
+    const promptText =
+      model.indexOf("Qwen") >= 0
+        ? `参考这张手稿的画风，重绘成一张完整的动画风插画：保留彩色铅笔线条、纸张颗粒、手写标题与对白气泡；主体是${subject}；不要照片质感，不要 3D，不要写实。`
+        : `${subject}, ${style}`;
+
+    const body = {
+      model,
+      prompt: promptText,
+      negative_prompt:
+        "photo, photorealistic, 3D render, CGI, blurry, low quality, deformed hands, extra fingers, bad anatomy, watermark, logo, signature",
+      num_inference_steps: 30,
+      seed: state.seed,
+    };
+
+    state.busy = true;
+    setLoading(true, "正在调用真模型…");
+    if (aiGenerate) aiGenerate.disabled = true;
+    setAiStatus("请求已发出，通常 15–60 秒；请不要关页面。");
+    const t0 = performance.now();
+
+    try {
+      if (model.indexOf("Qwen") >= 0) {
+        body.image = await imageFileToDataURL(ref);
+      } else {
+        body.image_size = apiSize();
+        body.guidance_scale = 7.5;
+      }
+
+      const res = await fetch(SF_URL, {
+        method: "POST",
+        headers: {
+          Authorization: "Bearer " + key,
+          "Content-Type": "application/json",
+        },
+        body: JSON.stringify(body),
+      });
+      if (!res.ok) throw new Error(await apiError(res));
+
+      const data = await res.json();
+      const url =
+        (data.images && data.images[0] && data.images[0].url) ||
+        (data.data && data.data[0] && data.data[0].url);
+      if (!url) throw new Error("接口没有返回图片 URL");
+
+      let img;
+      try {
+        img = await loadImg(url, 90000, true);
+      } catch (e) {
+        img = await loadImg(url, 90000, false);
+      }
+
+      const [W, H] = sizeFor(state.ratio);
+      cv.width = W;
+      cv.height = H;
+      ctx.setTransform(1, 0, 0, 1, 0, 0);
+      ctx.clearRect(0, 0, W, H);
+      const sc = Math.max(W / img.width, H / img.height);
+      const dw = img.width * sc;
+      const dh = img.height * sc;
+      ctx.drawImage(img, (W - dw) / 2, (H - dh) / 2, dw, dh);
+
+      state.hasArt = true;
+      state.lastOnlineUrl = url;
+      $("#empty").hidden = true;
+      $("#download").disabled = false;
+      $("#generateLabel").textContent = "再画一张 →";
+      const secs = ((performance.now() - t0) / 1000).toFixed(1);
+      $("#status").textContent = "在线动画 · " + modelLabel(model) + " · " + state.ratio;
+      $("#metaSeed").textContent = "seed " + state.seed;
+      $("#metaTime").textContent = secs + " s";
+      setAiStatus("生成完成；图片链接 1 小时后过期，请及时下载。");
+      toast("真模型生成完成。", 2600);
+
+      try {
+        const thumb = cv.toDataURL("image/jpeg", 0.68);
+        addHistory(thumb, {
+          prompt: state.prompt,
+          style: "xrh",
+          seed: state.seed,
+          time: secs + " s",
+        });
+      } catch (e) {
+        /* 跨域图无法导出时跳过历史 */
+      }
+    } catch (err) {
+      setAiStatus("失败：" + (err.message || "未知错误"));
+      toast("真模型生成失败：" + (err.message || "未知错误"), 5200);
+    } finally {
+      state.busy = false;
+      setLoading(false);
+      if (aiGenerate) aiGenerate.disabled = false;
+    }
+  }
+
+  const xrhBtn = $("#xrhBtn");
+  if (xrhBtn) {
+    xrhBtn.addEventListener("click", () => {
+      if (!aiPanel) return;
+      if (!aiPanel.hidden) {
+        closeAiPanel();
+        return;
+      }
+      if (storedKey()) generateAnime();
+      else {
+        openAiPanel();
+        setAiStatus("先填 SiliconFlow API Key；去控制台创建一个，免费额度够测试。");
+      }
+    });
+  }
+
+  const aiSettings = $("#aiSettings");
+  if (aiSettings) aiSettings.addEventListener("click", openAiPanel);
+  if (aiGenerate) aiGenerate.addEventListener("click", generateAnime);
+  if (aiClear) {
+    aiClear.addEventListener("click", () => {
+      forgetKey();
+      if (sfKey) sfKey.value = "";
+      setAiStatus("Key 已清除。");
+      toast("已清除本机保存的 API Key。", 2200);
+    });
+  }
+  if (sfKey) {
+    sfKey.addEventListener("change", () => {
+      const k = sfKey.value.trim();
+      if (k) {
+        rememberKey(k);
+        setAiStatus("已保存 Key（尾号 " + k.slice(-4) + "）。");
+      }
+    });
+    sfKey.addEventListener("keydown", (e) => {
+      if (e.key === "Enter") {
+        e.preventDefault();
+        generateAnime();
+      }
+    });
+  }
+  if (sfRef) {
+    sfRef.addEventListener("change", () => {
+      const f = sfRef.files && sfRef.files[0];
+      if (f) {
+        if (sfModel) sfModel.value = "Qwen/Qwen-Image-Edit-2509";
+        setAiStatus("已选参考手稿：将用 Qwen Edit 按这张图的画风重绘。");
+      }
+    });
+  }
+  if (storedKey()) setAiStatus("已保存 Key（尾号 " + storedKey().slice(-4) + "）。");
+
   function updateCount() {
     $("#promptCount").textContent = promptEl.value.length + " / 120";
   }
@@ -2455,7 +2945,12 @@
     cv.toBlob(
       (blob) => {
         if (!blob) {
-          toast("这张画暂时无法导出，试试用本地引擎重画。");
+          if (state.lastOnlineUrl) {
+            window.open(state.lastOnlineUrl, "_blank", "noopener");
+            toast("已打开在线原图，请在图片上右键保存。", 3200);
+          } else {
+            toast("这张画暂时无法导出，试试用本地引擎重画。");
+          }
           return;
         }
         const a = document.createElement("a");
@@ -2550,6 +3045,12 @@
   if (params.get("engine") === "online") {
     state.engine = "online";
     $$('input[name="engine"]').forEach((r) => (r.checked = r.value === "online"));
+  }
+  if (params.get("xrh") === "1" && xrhBtn) {
+    setTimeout(() => xrhBtn.click(), 500);
+  }
+  if (params.get("ai") === "1") {
+    setTimeout(openAiPanel, 450);
   }
   updateCount();
   if (params.get("play") === "1") setTimeout(run, 600);
