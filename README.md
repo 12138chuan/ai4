@@ -1,4 +1,4 @@
-# 姚佳男 · 个人网站（ai）
+# 姚佳男 · 个人网站（ai4）
 
 苏州大学 2026 级 · 人工智能 · 学号 2662404078
 
@@ -12,9 +12,9 @@ GitHub Pages 上。
 
 | 页面 | 内容 |
 |---|---|
-| `index.html` | 首页：6 张照片壁纸自动轮播；照片固定，右侧文字可滚动、可选中 |
+| `index.html` | 首页：6 张照片壁纸自动轮播；中间是简单自我介绍，文字可选中 |
 | `painting.html` | AI 画坊：文字生成画面、8 种画风、参考图取色、可选在线模型、下载与历史 |
-| `knowledge.html` | 知识串联：20 章主线 + 16 个应用专题，点一章看「从哪来 / 通向哪」 |
+| `knowledge.html` | 知识串联：可拖拽 / 缩放的课程概念地图 + 20 章主线 + 16 个应用专题 |
 | `homework.html` | 作业集合：作业一 AI 工具观察；作业二从零复现 MLP（含在线实验室） |
 | `homework/mlp/` | 作业二配套的 MLP 交互讲解（可独立打开） |
 | `mlp-quest/` | 原来的「小 P 的 MLP 大冒险」，完整保留，没有改动 |
@@ -38,8 +38,9 @@ ai/
 │   │   ├── home.js           壁纸轮播
 │   │   ├── painting.js       本地绘画引擎 + 取色 + 在线模型
 │   │   ├── knowledge.js      20 章数据与交互
+│   │   ├── map.js            可拖拽 / 缩放的概念地图
 │   │   └── homework.js       作业切换
-│   ├── wallpapers/           6 张壁纸 + 1 张头像（已裁水印）
+│   ├── wallpapers/           6 张壁纸（已裁水印）
 │   └── thumb-quest.jpg       小游戏缩略图
 ├── homework/mlp/             作业二的 MLP 交互页
 ├── mlp-quest/                小 P 的 MLP 大冒险（原样保留）
@@ -60,12 +61,12 @@ ai/
 
 ## 四、第一次上线：把网站放到 GitHub Pages
 
-你新建的仓库是 `https://github.com/12138chuan/ai`，最终网址会是
-`https://12138chuan.github.io/ai/`。现在仓库里只有 README，Pages 也还没开，按下面做一次就行。
+你的仓库是 `https://github.com/12138chuan/ai4`，网站地址是
+`https://12138chuan.github.io/ai4/`。以后所有改动都往这个仓库里加。
 
 ### 1. 上传文件
 
-1. 打开 `https://github.com/12138chuan/ai`。
+1. 打开 `https://github.com/12138chuan/ai4`。
 2. 点右上角 **Add file → Upload files**。
 3. 打开解压后的文件夹，把里面的这些**内容**一起拖进去：
    - `index.html`、`painting.html`、`knowledge.html`、`homework.html`
@@ -74,14 +75,14 @@ ai/
 4. 下面写 `initial site`，点 **Commit changes**。
 
 > 同名文件会覆盖；`index.html` 必须在仓库根目录。
-> **不要拖最外层的 `ai-site` 文件夹**，要拖它里面的文件，否则网址会变成 `/ai/ai-site/`。
+> **不要拖最外层的 `ai-site` 文件夹**，要拖它里面的文件，否则网址会变成 `/ai4/ai-site/`。
 
 ### 2. 开启 Pages
 
 1. 进入仓库 **Settings → Pages**。
 2. **Build and deployment → Source** 选 **Deploy from a branch**。
 3. **Branch** 选 `main`，目录选 `/ (root)`，点 **Save**。
-4. 等 1–3 分钟，访问 `https://12138chuan.github.io/ai/`。
+4. 等 1–3 分钟，访问 `https://12138chuan.github.io/ai4/`。
 
 > 仓库必须是 **Public**；免费账号的 Pages 只对公开仓库开放。
 > 如果 404：先看 Settings → Pages 是否显示 “Your site is live at …”，再等一分钟，Ctrl+F5 强刷。
@@ -97,19 +98,19 @@ ai/
 **方式 B：GitHub Desktop（推荐，改得多时最省事）**
 
 1. 安装 GitHub Desktop，登录 `12138chuan`。
-2. **File → Clone repository → `12138chuan/ai`**，选一个本地文件夹，例如 `D:\ai-site`。
+2. **File → Clone repository → `12138chuan/ai4`**，选一个本地文件夹，例如 `D:\ai4-site`。
 3. 以后改文件：直接在这个文件夹里改；或把我给你的新文件覆盖进去。
 4. 打开 GitHub Desktop，左下角写一句说明（例如 `update painting styles`），点 **Commit to main**。
 5. 点 **Push origin**，等 1–2 分钟刷新网站。
 
-> 不要每次新建仓库；同一个 `ai` 仓库一直用下去，历史记录还能回退。
+> 不要每次新建仓库；同一个 `ai4` 仓库一直用下去，历史记录还能回退。
 
 ### 4. 下一次加功能的最短路径
 
 - **加新页面**：根目录 **Add file → Create new file**，例如 `notes.html`；复制 `knowledge.html` 的 `<header>` 导航，改正文；再到其它 4 个页面的 `<nav>` 里加一行 `<a href="notes.html">新页面</a>`。
 - **加画风**：改 `assets/js/painting.js` 里的 `STYLES`，复制一项，改 `name`、`desc`、`palette`。
 - **加知识章节**：改 `assets/js/knowledge.js` 里的 `CHAPTERS`。
-- **换壁纸/头像**：同名替换 `assets/wallpapers/w1.jpg … w6.jpg`、`portrait.jpg`。
+- **换壁纸**：同名替换 `assets/wallpapers/w1.jpg … w6.jpg`。
 - **改作业文字**：`homework.html`；改首页文字：`index.html`。
 - **只传改过的文件**，不要每次把整个网站重传。
 
@@ -117,7 +118,7 @@ ai/
 
 - 不要把 `index.html` 放进子文件夹；它必须在根目录。
 - 不要改文件名大小写（GitHub Pages 区分大小写）。
-- 不要用 `C:\...` 或 `/ai/...` 这种绝对路径，站内链接一律用相对路径（如 `assets/style.css`）。
+- 不要用 `C:\...` 或 `/ai4/...` 这种绝对路径，站内链接一律用相对路径（如 `assets/style.css`）。
 - 图片替换后如果没变化，先 Ctrl+F5；还不行的，等 2 分钟再看 Pages 的部署状态。
 
 ---
@@ -126,7 +127,7 @@ ai/
 
 - 6 张原图都裁掉了底部的抖音号水印；第 2 张还裁掉了手机状态栏与底部工具栏。
 - 统一缩到长边 1600px，JPEG 质量 82，单张约 90–200KB，保证手机端加载不慢。
-- `portrait.jpg` 是从第 1 张裁出的 4:5 头像，用在首页左侧固定照片。
+- 首页不放个人头像，只保留壁纸轮播和一段简单自我介绍。
 - 想换照片：直接替换 `assets/wallpapers/` 里的同名文件即可，页面不用改。
 
 ---

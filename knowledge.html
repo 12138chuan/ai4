@@ -34,10 +34,53 @@
       <p class="eyebrow"><span class="pulse"></span> 03 / KNOWLEDGE MAP</p>
       <h1>二十章，<em>其实是同一条线。</em></h1>
       <p class="sub">
-        教材按章节讲，考试按知识点考，但知识本身是连着的。这一页把《人工智能通识》的二十章
-        拆成三段：先问「智能是什么」，再看「用知识还是用学习」，最后走到「神经网络与大模型」。
-        点任意一章，看它从哪来、又通向哪。
+        教材按章节讲，考试按知识点考，但知识本身是连着的。先看下面这张概念地图，
+        把「数据 → 模型 → 训练 → 泛化 → 应用」连成一条线；再往下点任意一章，
+        看它从哪来、又通向哪。
       </p>
+    </section>
+
+    <!-- 概念地图 -->
+    <section class="concept-section" id="concept-map" aria-label="课程概念地图">
+      <div class="map-panel">
+        <div class="map-top">
+          <div>
+            <p class="map-kicker">CONCEPT MAP · 一张图串起全课</p>
+            <h2>从数据到应用，知识是这样连起来的</h2>
+          </div>
+          <div class="map-tools" role="group" aria-label="地图控制">
+            <button type="button" data-map="in" aria-label="放大">＋</button>
+            <button type="button" data-map="out" aria-label="缩小">－</button>
+            <button type="button" data-map="reset" aria-label="重置视角">重置</button>
+          </div>
+        </div>
+
+        <div class="map-canvas" id="mapCanvas">
+          <svg id="conceptSvg" viewBox="0 0 1200 700" role="img" aria-label="人工智能课程概念地图：数据、表示、神经元、MLP、损失、反向传播、优化器、泛化与应用">
+            <defs>
+              <marker id="mapArrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+                <path d="M0,0 L10,5 L0,10 z" fill="#c9a87c" opacity="0.75"></path>
+              </marker>
+            </defs>
+            <g id="mapViewport">
+              <g id="mapEdges"></g>
+              <g id="mapNodes"></g>
+            </g>
+          </svg>
+          <div class="map-tip" id="mapTip" hidden></div>
+        </div>
+
+        <div class="map-legend" aria-hidden="true">
+          <span><i style="--c:#c9a87c"></i>数据 / 表示</span>
+          <span><i style="--c:#8aa4c8"></i>模型 / 结构</span>
+          <span><i style="--c:#7fb8a8"></i>训练 / 优化</span>
+          <span><i style="--c:#c98a9a"></i>评价 / 泛化</span>
+          <span><i style="--c:#d8c8a8"></i>前沿 / 应用</span>
+          <em>拖动节点 · 空白处拖动 · 滚轮缩放 · 手机横向拖动</em>
+        </div>
+
+        <div class="map-detail" id="mapDetail" aria-live="polite"></div>
+      </div>
     </section>
 
     <!-- 一句话串起来 -->
@@ -115,6 +158,7 @@
   </footer>
 </main>
 
+<script src="assets/js/map.js"></script>
 <script src="assets/js/knowledge.js"></script>
 </body>
 </html>
