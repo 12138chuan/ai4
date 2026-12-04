@@ -3,13 +3,13 @@
 <head>
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-<title>AI 画坊 · 姚佳男</title>
-<meta name="description" content="一个跑在浏览器里的 AI 绘画工作台：文字生成画面、参考图取色、在线模型增强。可下载、可复现。" />
+<title>AI 画风实验室 · 姚佳男</title>
+<meta name="description" content="上传一幅画，用开源的任意风格迁移模型，在你自己的浏览器里把它变成下一张画。本地推理，不上传图片，不需要 API Key。" />
 <meta name="author" content="姚佳男" />
 <meta name="theme-color" content="#08080a" />
 <link rel="stylesheet" href="assets/style.css" />
 <link rel="stylesheet" href="assets/painting.css" />
-<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><rect width='100' height='100' rx='22' fill='%2308080a'/><text x='50' y='69' font-size='54' font-family='serif' font-weight='600' fill='%23e7d3b3' text-anchor='middle'>画</text></svg>" />
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><rect width='100' height='100' rx='22' fill='%2308080a'/><text x='50' y='69' font-size='54' font-family='serif' font-weight='600' fill='%23e7d3b3' text-anchor='middle'>风</text></svg>" />
 </head>
 <body class="page-painting">
 
@@ -20,248 +20,355 @@
   </a>
   <nav class="nav-links" aria-label="主导航">
     <a href="index.html">首页</a>
-    <a href="painting.html" class="is-current">AI 画坊</a>
+    <a href="painting.html" class="is-current">AI 画风</a>
     <a href="knowledge.html">知识串联</a>
     <a href="homework.html">作业</a>
   </nav>
-  <a class="nav-meta" href="homework.html#hw1">课程作业 <span>·</span> AI 工具</a>
+  <a class="nav-meta" href="https://github.com/reiinakano/arbitrary-image-stylization-tfjs" target="_blank" rel="noopener">
+    OPEN SOURCE <span>·</span> APACHE-2.0
+  </a>
 </header>
 
 <main class="page">
   <div class="wrap">
 
     <section class="page-head studio-head">
-      <p class="eyebrow"><span class="pulse"></span> 02 / AI PAINTING STUDIO</p>
-      <h1>把一句话，<em>画</em>成一张画。</h1>
+      <p class="eyebrow"><span class="pulse"></span> 02 / OPEN-SOURCE STYLE TRANSFER</p>
+      <h1>把你的画风，<em>借</em>给下一张画。</h1>
       <p class="sub">
-        写下画面，选一种画风，剩下的交给引擎。可以只用浏览器本地生成，也可以切换到在线模型；
-        还能上传一张喜欢的画，把它的<strong>配色</strong>借过来。同一段文字 + 同一个种子，永远画出同一张图。
+        上传一张画，神经网络会提取它的<strong>风格指纹</strong>；再给它一段描述或一张底稿，
+        它就用同一套颜色、笔触和纹理重新画一遍。模型在你的浏览器里运行，
+        画和文字都不上传，也不需要 API Key。
       </p>
+      <div class="head-badges">
+        <span>Apache-2.0 开源模型</span>
+        <span>100 维风格向量</span>
+        <span>WebGL 本地推理</span>
+        <span>零 API</span>
+      </div>
     </section>
 
-    <section class="studio" aria-label="AI 绘画工作台">
+    <section class="studio" aria-label="AI 画风迁移工作台">
 
-      <!-- 左侧控制台 -->
+      <!-- ============ 左侧控制台 ============ -->
       <form class="console" id="studio" autocomplete="off">
 
-        <div class="field">
-          <div class="field-head">
-            <label for="prompt">画面描述</label>
-            <span id="promptCount">0 / 120</span>
-          </div>
-          <textarea id="prompt" maxlength="120" rows="3" placeholder="例如：雪山日出，云海翻涌，远处有一棵树">雪山日出，云海翻涌，山脚下有一片安静的湖</textarea>
-          <div class="chips" id="chips">
-            <button type="button" data-p="雪山日出，云海翻涌，山脚下有一片安静的湖">雪山日出</button>
-            <button type="button" data-p="江南水乡，白墙黑瓦，清晨的薄雾，一条小船">江南水乡</button>
-            <button type="button" data-p="雨夜的霓虹街道，积水倒映着招牌，赛博朋克">雨夜霓虹</button>
-            <button type="button" data-p="海边的落日，礁石与浪花，橘色的天空">海边落日</button>
-            <button type="button" data-p="樱花树下的风，花瓣落满草地，春天的午后">樱花与风</button>
-            <button type="button" data-p="沙漠里的一轮孤月，起伏的沙丘，深蓝色的夜">沙漠孤月</button>
-            <button type="button" data-p="星空下的鲸鱼，极光，深海与宇宙的交界">星空鲸鱼</button>
-            <button type="button" data-p="手绘女孩，彩色铅笔，手账涂鸦，可爱风">手绘女孩</button>
-            <button type="button" data-p="生日快乐，手绘手稿，彩铅涂鸦，气球和小星星">生日手绘</button>
-          </div>
-        </div>
-
-        <button type="button" class="xrh-btn" id="xrhBtn" aria-expanded="false" aria-controls="aiPanel">
-          <span class="xrh-badge">AI</span>
-          <span class="xrh-text"><b>徐若晗画风</b><em>真模型 · 动画手稿 · 需 API Key</em></span>
-          <span class="xrh-arrow">→</span>
-        </button>
-        <p class="xrh-note">真模型生成 · Key 只存本机 · <button type="button" id="aiSettings" class="xrh-settings">设置</button></p>
-
-        <div class="ai-panel" id="aiPanel" hidden>
-          <div class="ai-panel-head">
-            <b>接真实生图模型</b>
-            <span>硅基流动 · 国内可访问</span>
-          </div>
-          <label class="ai-field">
-            <span>API Key <a href="https://cloud.siliconflow.cn/account/ak" target="_blank" rel="noopener">去拿 Key ↗</a></span>
-            <input id="sfKey" type="password" placeholder="sk-..." autocomplete="off" spellcheck="false" />
-          </label>
-          <div class="ai-grid">
-            <label class="ai-field">
-              <span>模型</span>
-              <select id="sfModel">
-                <option value="Kwai-Kolors/Kolors">Kolors · 文生图</option>
-                <option value="Qwen/Qwen-Image-Edit-2509">Qwen Edit · 参考手稿</option>
-              </select>
-            </label>
-            <label class="ai-field">
-              <span>参考手稿（可选）</span>
-              <input id="sfRef" type="file" accept="image/*" />
-            </label>
-          </div>
-          <div class="ai-actions">
-            <button type="button" class="ai-main" id="aiGenerate">用真模型生成</button>
-            <button type="button" class="ai-link" id="aiClear">清除 Key</button>
-          </div>
-          <p class="ai-status" id="aiStatus">Key 只保存在本机 localStorage；生成会消耗你的额度。</p>
-        </div>
-
-        <fieldset class="field">
-          <legend>画风</legend>
-          <div class="styles" id="styles"><!-- JS 生成 --></div>
-          <p class="style-note">「彩铅手稿 / 蓝调手稿」会画一张手绘小女孩；纸张、抖线、手写字都是本地生成的。</p>
-        </fieldset>
-
-        <div class="field field-row">
-          <div>
-            <span class="field-label">画幅</span>
-            <div class="seg" id="ratios">
-              <button type="button" data-r="1:1">1:1</button>
-              <button type="button" data-r="4:5" class="is-on">4:5</button>
-              <button type="button" data-r="16:9">16:9</button>
+        <section class="step">
+          <div class="step-head">
+            <span class="step-no">01</span>
+            <div>
+              <h2>投喂一幅画</h2>
+              <p>油画、水彩、手绘、版画，甚至一张照片都可以。</p>
             </div>
-          </div>
-          <div>
-            <span class="field-label">随机种子</span>
-            <div class="seed-row">
-              <input id="seed" type="text" inputmode="numeric" value="2026" aria-label="随机种子" />
-              <button type="button" id="dice" aria-label="换一个随机种子">⟳</button>
-            </div>
-          </div>
-        </div>
-
-        <fieldset class="field">
-          <legend>调色与笔触</legend>
-          <label class="slider">
-            <span>笔触密度 <b id="vStroke">62</b></span>
-            <input type="range" id="stroke" min="0" max="100" value="62" />
-          </label>
-          <label class="slider">
-            <span>色彩浓度 <b id="vSat">58</b></span>
-            <input type="range" id="sat" min="0" max="100" value="58" />
-          </label>
-          <label class="slider">
-            <span>细节层次 <b id="vDetail">3</b></span>
-            <input type="range" id="detail" min="1" max="5" value="3" />
-          </label>
-        </fieldset>
-
-        <div class="field">
-          <div class="field-head">
-            <span class="field-label">参考画风 <em>可选</em></span>
-            <button type="button" class="linkbtn" id="clearRef" hidden>清除</button>
+            <span class="step-state" id="styleState">未选择</span>
           </div>
 
-          <label class="drop" id="drop" for="refFile">
-            <input type="file" id="refFile" accept="image/*" hidden />
-            <div class="drop-empty" id="dropEmpty">
+          <label class="drop drop--style" id="styleDrop" for="styleFile">
+            <input type="file" id="styleFile" accept="image/*" hidden />
+            <div class="drop-empty" id="styleEmpty">
               <span class="drop-icon">＋</span>
-              <b>上传一张参考图</b>
-              <span>提取它的主色，套到这次生成上</span>
+              <b>把画拖进来，或点击选择</b>
+              <span>JPG / PNG / WebP · 只在本地读取</span>
             </div>
-            <div class="drop-filled" id="dropFilled" hidden>
-              <img id="refThumb" alt="参考图预览" />
-              <div class="ref-info">
-                <div class="swatches" id="refPalette"></div>
-                <span id="refName">参考图</span>
+            <div class="drop-filled" id="styleFilled" hidden>
+              <img id="styleThumb" alt="画风参考预览" />
+              <div class="drop-overlay">
+                <span class="drop-change">点击更换</span>
+                <span class="drop-name" id="styleName">参考画</span>
               </div>
             </div>
           </label>
 
-          <label class="check">
-            <input type="checkbox" id="useRef" checked />
-            <span>使用参考图配色（构图仍由文字决定）</span>
-          </label>
-        </div>
-
-        <fieldset class="field">
-          <legend>生成引擎</legend>
-          <div class="engines" id="engines">
-            <label>
-              <input type="radio" name="engine" value="local" checked />
-              <b>本地引擎</b>
-              <span>离线 · 秒出 · 可复现</span>
-            </label>
-            <label>
-              <input type="radio" name="engine" value="online" />
-              <b>在线模型</b>
-              <span>外网 · 可能限流 · 10–40 秒</span>
-            </label>
+          <div class="samples-head">
+            <span>没有现成的画？</span>
+            <em>公版名画 · 点一下直接试</em>
           </div>
-        </fieldset>
+          <div class="samples" id="samples">
+            <button type="button" class="sample" data-sample="vangogh">
+              <img src="assets/ai/samples/style-vangogh-thumb.jpg" alt="梵高《星月夜》" loading="lazy" />
+              <span><b>星月夜</b><em>梵高 · 1889</em></span>
+            </button>
+            <button type="button" class="sample" data-sample="monet">
+              <img src="assets/ai/samples/style-monet-thumb.jpg" alt="莫奈《日出·印象》" loading="lazy" />
+              <span><b>日出·印象</b><em>莫奈 · 1872</em></span>
+            </button>
+            <button type="button" class="sample" data-sample="hokusai">
+              <img src="assets/ai/samples/style-hokusai-thumb.jpg" alt="葛饰北斋《神奈川冲浪里》" loading="lazy" />
+              <span><b>神奈川冲浪里</b><em>葛饰北斋 · 1831</em></span>
+            </button>
+          </div>
 
-        <button class="btn btn-primary generate" id="generateBtn" type="submit">
-          <span id="generateLabel">开始作画 →</span>
-        </button>
-        <p class="form-note">
-          本地引擎是一个可复现的程序化绘画器，不调用云端、不上传文字；在线模式才会把描述发送给
-          <a href="https://pollinations.ai" target="_blank" rel="noopener">Pollinations</a>。失败会自动回落本地。
-        </p>
+          <div class="dna" id="dna" hidden>
+            <div class="dna-head">
+              <span>风格指纹</span>
+              <em id="dnaLabel">本地提取</em>
+            </div>
+            <div class="palette" id="dnaPalette"></div>
+            <div class="dna-stats" id="dnaStats"></div>
+          </div>
+        </section>
+
+        <section class="step">
+          <div class="step-head">
+            <span class="step-no">02</span>
+            <div>
+              <h2>决定画什么</h2>
+              <p>文字只决定构图，画风由上面的画决定。</p>
+            </div>
+          </div>
+
+          <div class="mode-tabs" role="tablist" aria-label="底稿来源">
+            <button type="button" data-mode="text" class="is-on" role="tab" aria-selected="true">用文字起稿</button>
+            <button type="button" data-mode="image" role="tab" aria-selected="false">用照片 / 底稿</button>
+          </div>
+
+          <div class="mode-pane" id="textPane">
+            <div class="field-head">
+              <label for="prompt">画面描述</label>
+              <span id="promptCount">0 / 120</span>
+            </div>
+            <textarea id="prompt" maxlength="120" rows="3" placeholder="例如：雪山日出，云海翻涌，远处有一棵树">雪山日出，云海翻涌，山脚下有一片安静的湖</textarea>
+
+            <div class="chips" id="chips">
+              <button type="button" data-p="雪山日出，云海翻涌，山脚下有一片安静的湖">雪山日出</button>
+              <button type="button" data-p="江南水乡，白墙黑瓦，清晨的薄雾，一条小船">江南水乡</button>
+              <button type="button" data-p="雨夜的霓虹街道，积水倒映着招牌，赛博朋克">雨夜霓虹</button>
+              <button type="button" data-p="海边的落日，礁石与浪花，橘色的天空">海边落日</button>
+              <button type="button" data-p="樱花树下的少女，花瓣落满草地，春天的午后">樱花少女</button>
+              <button type="button" data-p="沙漠里的一轮孤月，起伏的沙丘，深蓝色的夜">沙漠孤月</button>
+              <button type="button" data-p="星空下的鲸鱼，极光，深海与宇宙的交界">星空鲸鱼</button>
+              <button type="button" data-p="窗边的静物，花瓶与水果，午后的光">窗边静物</button>
+              <button type="button" data-p="一只猫趴在午后的窗台上，阳光落在毛上">午后的猫</button>
+              <button type="button" data-p="抽象的色彩与梦，流动的线条，不确定的形状">抽象梦境</button>
+            </div>
+
+            <div class="seed-line">
+              <span>随机种子</span>
+              <input id="seed" type="text" inputmode="numeric" value="2026" aria-label="随机种子" />
+              <button type="button" id="dice" aria-label="换一个随机种子">⟳</button>
+              <em>只影响构图</em>
+            </div>
+          </div>
+
+          <div class="mode-pane" id="imagePane" hidden>
+            <label class="drop drop--content" id="contentDrop" for="contentFile">
+              <input type="file" id="contentFile" accept="image/*" hidden />
+              <div class="drop-empty" id="contentEmpty">
+                <span class="drop-icon">＋</span>
+                <b>上传一张底稿或照片</b>
+                <span>模型只迁移画风，保留它的构图</span>
+              </div>
+              <div class="drop-filled" id="contentFilled" hidden>
+                <img id="contentThumb" alt="底稿预览" />
+                <div class="drop-overlay">
+                  <span class="drop-change">点击更换</span>
+                  <span class="drop-name" id="contentName">底稿</span>
+                </div>
+              </div>
+            </label>
+            <p class="pane-hint">适合把一张线稿、照片或旧画，改写成参考画的画风。</p>
+          </div>
+        </section>
+
+        <section class="step">
+          <div class="step-head">
+            <span class="step-no">03</span>
+            <div>
+              <h2>调一下</h2>
+              <p>强度越高越像原画，越低越保留底稿。</p>
+            </div>
+          </div>
+
+          <label class="slider">
+            <span>画风强度 <b id="vStrength">88</b></span>
+            <input type="range" id="strength" min="0" max="100" value="88" />
+          </label>
+
+          <div class="setting-row">
+            <div>
+              <span class="field-label">输出尺寸</span>
+              <div class="seg" id="sizeSeg">
+                <button type="button" data-size="512" class="is-on">512</button>
+                <button type="button" data-size="384">384</button>
+              </div>
+            </div>
+            <div>
+              <span class="field-label">迁移网络</span>
+              <div class="seg" id="qualitySeg">
+                <button type="button" data-quality="fast" class="is-on">快速</button>
+                <button type="button" data-quality="fine">精细</button>
+              </div>
+            </div>
+          </div>
+
+          <label class="check">
+            <input type="checkbox" id="compareToggle" />
+            <span>生成后打开前后对比</span>
+          </label>
+        </section>
+
+        <div class="console-foot">
+          <button class="btn btn-primary generate" id="generateBtn" type="submit">
+            <span id="generateLabel">开始迁移 →</span>
+          </button>
+          <p class="form-note">
+            首次运行会加载约 15 MB 模型，之后走浏览器缓存。模型只在你的显卡上计算。
+          </p>
+          <div class="engine-pill" id="enginePill"><i></i><span>引擎待命</span></div>
+        </div>
       </form>
 
-      <!-- 右侧画布 -->
+      <!-- ============ 右侧画布 ============ -->
       <div class="stage">
         <div class="canvas-shell" id="canvasShell">
-          <canvas id="art" width="1024" height="1280" aria-label="生成的画作"></canvas>
+          <canvas id="baseCanvas" width="512" height="512" aria-hidden="true"></canvas>
+          <canvas id="art" width="512" height="512" aria-label="迁移后的画作"></canvas>
 
           <div class="canvas-empty" id="empty">
             <div class="empty-frame">
-              <span class="empty-seal">画</span>
-              <p>写下画面，选一种画风</p>
-              <small>点击「开始作画」，第一张画会出现在这里</small>
+              <span class="empty-seal">风</span>
+              <p>一张画，换一种笔触。</p>
+              <small>左边上传画风参考，开始第一张迁移</small>
             </div>
           </div>
 
           <div class="canvas-loading" id="loading" hidden>
             <div class="ink-loader"><i></i><i></i><i></i></div>
-            <p id="loadingText">正在起稿…</p>
+            <p id="loadingText">正在加载模型…</p>
+            <div class="load-track"><i id="loadBar"></i></div>
+            <small id="loadingSub">首次约 15 MB，之后会缓存</small>
           </div>
+
+          <div class="compare-ui" id="compareUI" hidden>
+            <div class="compare-line" id="compareLine"><span>↔</span></div>
+            <span class="compare-tag compare-tag--l">底稿</span>
+            <span class="compare-tag compare-tag--r">成画</span>
+          </div>
+
+          <span class="canvas-tag" id="canvasTag" hidden>画风：—</span>
         </div>
 
         <div class="stage-meta">
           <div class="meta-left">
-            <span class="live-dot"></span>
-            <span id="status">等待第一笔</span>
+            <span class="live-dot" id="liveDot"></span>
+            <span id="status">等待第一张画</span>
           </div>
           <div class="meta-right">
-            <span id="metaSeed">seed —</span>
+            <span id="metaModel">模型 —</span>
             <span id="metaTime">— s</span>
-            <button type="button" id="download" class="download" disabled>下载 PNG ↓</button>
           </div>
+        </div>
+
+        <div class="compare-row" id="compareRow" hidden>
+          <span>底稿</span>
+          <input type="range" id="compareRange" min="0" max="100" value="50" aria-label="前后对比" />
+          <span>成画</span>
+        </div>
+
+        <div class="stage-actions">
+          <button type="button" class="ghost-btn" id="compareBtn" disabled>对比底稿</button>
+          <button type="button" class="download" id="download" disabled>下载 PNG ↓</button>
         </div>
 
         <div class="history-wrap">
           <div class="history-head">
-            <span>最近的画</span>
+            <span>最近的迁移</span>
             <span id="histCount">0 / 8</span>
           </div>
           <div class="history" id="history">
-            <p class="history-empty">还没有作品。生成后会在这里留下缩略图，点一下就能回到那一张。</p>
+            <p class="history-empty">生成后会在这里留下缩略图，点一下就能回到那一张。</p>
           </div>
         </div>
       </div>
     </section>
 
-    <!-- 原理 -->
+    <!-- ============ 原理 ============ -->
     <section class="section how">
       <div class="section-head">
         <span class="no">03</span>
-        <h2>它是怎么画出来的</h2>
-        <p>没有魔法，只有三步可解释的计算</p>
+        <h2>它不是滤镜，是风格迁移</h2>
+        <p>读风格 → 保构图 → 本地重绘</p>
       </div>
       <div class="how-grid">
         <article class="how-card">
           <span class="how-no">01</span>
-          <h3>读文字，定构图</h3>
-          <p>从描述里识别「山、海、城、花、人、沙、抽象」等词，决定地平线、主体和景深；再用种子生成山脊、云、水波与建筑。</p>
+          <h3>读风格</h3>
+          <p>MobileNet 风格编码器把整幅参考画压成一个 100 维向量。颜色分布、明暗对比、笔触粗细和纹理密度，都被写进这 100 个数字里。</p>
         </article>
         <article class="how-card">
           <span class="how-no">02</span>
-          <h3>选调色，借画风</h3>
-          <p>每种画风有一套自己的色板。上传参考图时，用 k-means 从图里聚出 5 种主色，替换色板，于是同一构图换了一种气质。</p>
+          <h3>保构图</h3>
+          <p>文字或底稿先生成一张 512×512 的构图底稿。迁移网络只换“画法”，不换“画什么”——山还是山，人的位置还是那个位置。</p>
         </article>
         <article class="how-card">
           <span class="how-no">03</span>
-          <h3>叠笔触，加颗粒</h3>
-          <p>按画风叠加短笔触、飞白、纸纹与噪点，再做暗角。同一个 prompt 与 seed 会得到完全相同的结果，方便比较。</p>
+          <h3>本地重绘</h3>
+          <p>Transformer 在 WebGL 上把风格向量注入底稿，输出一张新画。没有服务器，没有排队，没有把图片传到任何地方。</p>
         </article>
       </div>
       <p class="how-note">
-        说明：本地引擎不是扩散模型，它不“理解”语义，只做关键词到构图的映射。想让它更聪明，请切到在线模型；
-        想让它更像某位画家的颜色，请上传那张画当参考图。
+        说明：这是任意风格迁移（arbitrary style transfer），不是“把原画复制一遍”。它学的是统计特征，
+        所以同一幅参考画可以画出无数张不同的画；也不可能做到对原画的像素级复制。
+      </p>
+    </section>
+
+    <!-- ============ 开源来源 ============ -->
+    <section class="section source">
+      <div class="section-head">
+        <span class="no">04</span>
+        <h2>开源来源</h2>
+        <p>站内自带模型，可离线运行</p>
+      </div>
+      <div class="source-grid">
+        <a class="source-card" href="https://github.com/reiinakano/arbitrary-image-stylization-tfjs" target="_blank" rel="noopener">
+          <span class="source-tag">APACHE-2.0</span>
+          <h3>arbitrary-image-stylization-tfjs</h3>
+          <p>Reiichiro Nakano 的 TensorFlow.js 实现，本站使用的风格编码器与迁移网络来自这里。</p>
+          <span class="source-link">github.com/reiinakano →</span>
+        </a>
+        <a class="source-card" href="https://github.com/magenta/magenta/tree/main/magenta/models/arbitrary_image_stylization" target="_blank" rel="noopener">
+          <span class="source-tag">GOOGLE MAGENTA</span>
+          <h3>Arbitrary Image Stylization</h3>
+          <p>原始模型与论文出处。用前馈网络做实时任意风格迁移，模型权重 Apache-2.0。</p>
+          <span class="source-link">github.com/magenta →</span>
+        </a>
+        <a class="source-card" href="https://www.tensorflow.org/js" target="_blank" rel="noopener">
+          <span class="source-tag">APACHE-2.0</span>
+          <h3>TensorFlow.js</h3>
+          <p>浏览器里的推理运行时。本站把 1.7.4 版本和模型文件一起放进 assets/ai/，不依赖 CDN。</p>
+          <span class="source-link">tensorflow.org/js →</span>
+        </a>
+      </div>
+      <div class="source-note">
+        <p><b>公版名画：</b>《星月夜》梵高 1889、《日出·印象》莫奈 1872、《神奈川冲浪里》葛饰北斋 1831，均为公有领域作品。</p>
+        <p><b>模型文件：</b>在 <code>assets/ai/</code>，约 15 MB；代码、许可证与替换说明见该目录下的 <code>README.md</code>。</p>
+      </div>
+    </section>
+
+    <!-- ============ 使用边界 ============ -->
+    <section class="section notes">
+      <div class="section-head">
+        <span class="no">05</span>
+        <h2>使用说明与边界</h2>
+        <p>先看这三条，少走弯路</p>
+      </div>
+      <div class="notes-grid">
+        <article>
+          <h3>文字只负责构图</h3>
+          <p>这里的文字不会调用大模型文生图，它只把“山、海、城市、人、花、猫、星空”等词翻译成一张构图底稿。画风来自你上传的那幅画。想要更准的构图，请切到“用照片 / 底稿”。</p>
+        </article>
+        <article>
+          <h3>首次要等模型</h3>
+          <p>第一次点“开始迁移”会加载约 15 MB 模型，通常几秒到十几秒；之后浏览器会缓存。手机上建议选 384 尺寸，显存更稳。</p>
+        </article>
+        <article>
+          <h3>请用本地服务器打开</h3>
+          <p>直接双击 <code>painting.html</code> 时，浏览器不允许读取同目录的模型文件。请双击 <code>start.bat</code>，或把它放到 GitHub Pages 上访问。</p>
+        </article>
+      </div>
+      <p class="notes-foot">
+        只使用你有权使用的参考图。风格迁移不会复制原画的具体内容，但“模仿某位艺术家的画风”仍可能涉及版权与署名问题；
+        商业使用前请自行确认。本站仅用于《人工智能通识》课程展示。
       </p>
     </section>
 
@@ -275,6 +382,7 @@
 
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
 
+<script src="assets/ai/vendor/tf.min.js"></script>
 <script src="assets/js/painting.js"></script>
 </body>
 </html>

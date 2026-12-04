@@ -1,0 +1,53 @@
+﻿<!DOCTYPE html>
+<html><head><meta charset="utf-8"><title>TEST</title></head>
+<body>
+<pre id="log">boot</pre>
+<canvas id="out" width="768" height="768"></canvas>
+<script src="vendor/tf.min.js"></script>
+<script>
+const logEl = document.getElementById('log');
+const logs = [];
+function log(s){ logs.push(s); logEl.textContent = logs.join('\n'); console.log(s); }
+(async () => {
+  try {
+    log('tf ' + tf.version.tfjs);
+    await tf.setBackend('webgl');
+    await tf.ready();
+    log('backend ' + tf.getBackend());
+    const style = new Image(); style.src = '../wallpapers/w1.jpg';
+    const content = new Image(); content.src = '../wallpapers/w4.jpg';
+    await Promise.all([style.decode(), content.decode()]);
+    log('images ' + style.naturalWidth + 'x' + style.naturalHeight);
+    function fit(img, w, h) {
+      const c = document.createElement('canvas'); c.width = w; c.height = h;
+      const x = c.getContext('2d');
+      const s = Math.max(w / img.naturalWidth, h / img.naturalHeight);
+      const dw = img.naturalWidth * s, dh = img.naturalHeight * s;
+      x.drawImage(img, (w-dw)/2, (h-dh)/2, dw, dh);
+      return c;
+    }
+    const styleC = fit(style, 256, 256), contentC = fit(content, 768, 768);
+    const t0 = performance.now();
+    const styleNet = await tf.loadGraphModel('style/model.json');
+    log('style model ' + Math.round(performance.now()-t0));
+    const t1 = performance.now();
+    const transformNet = await tf.loadGraphModel('transform/model.json');
+    log('transform model ' + Math.round(performance.now()-t1));
+    const t2 = performance.now();
+    const bottleneck = await tf.tidy(() => styleNet.predict(tf.browser.fromPixels(styleC).toFloat().div(255).expandDims()));
+    log('bottleneck ' + bottleneck.shape + ' ' + Math.round(performance.now()-t2));
+    const t3 = performance.now();
+    const stylized = await tf.tidy(() => transformNet.predict([tf.browser.fromPixels(contentC).toFloat().div(255).expandDims(), bottleneck]).squeeze());
+    log('stylized ' + stylized.shape + ' ' + Math.round(performance.now()-t3));
+    await tf.browser.toPixels(stylized, document.getElementById('out'));
+    log('done ' + Math.round(performance.now()-t0));
+    document.title = 'DONE';
+  } catch (e) {
+    log('ERROR ' + (e && e.stack || e));
+    document.title = 'ERROR';
+  }
+})();
+</script>
+</body></html>
+
+

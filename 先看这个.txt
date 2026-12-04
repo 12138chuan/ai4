@@ -14,17 +14,23 @@
 4. 写 initial site，点 Commit changes
 5. 等 1–2 分钟，打开 https://12138chuan.github.io/ai4/
 
-三、徐若晗画风（真模型）
-需要 SiliconFlow API Key：
-1. https://cloud.siliconflow.cn/account/ak 注册并创建 Key
-2. AI 画坊 → 徐若晗画风 → 粘贴 Key
-3. 选 Kolors 文生图；或选 Qwen Edit + 上传一张手稿做风格参考
-4. 点「用真模型生成」
+三、徐若晗画风（本地，不需要 Key）
+1. 打开 AI 画坊 → 点「徐若晗画风」
+2. 会自动切到 4:5，直接画，不需要 API / Key / 联网
+3. 想要生日帽和「生日快乐」气泡：先在画面描述里写「生日」，再点按钮
+4. 想换表情或构图：改随机种子，或多点几次
 
-Key 只存在你的浏览器，不会写进网站。
-不要把 Key 发到聊天、截图或仓库里。
+说明：这是本地程序化画笔涂鸦，不是训练出来的模型，
+也不会用她的原图直接生成；线条是照着手稿拆的，但做不到像素级 90%。
 
-四、文件说明
+四、想要更像：离线图库（仍然不需要 API）
+1. 用即梦 / 哩布哩布 / SD + LoRA 离线生成 10–30 张同风格图
+2. 放进 assets/brush/，文件名 1.jpg、2.jpg…
+3. 改 assets/brush/manifest.json，把这些文件名写进去
+4. 点「徐若晗画风」会优先随机抽图库里的图；图库为空才用本地画笔版
+5. 网站运行时完全不调用 API，只是显示提前生成好的图
+
+五、文件说明
 index.html       首页
 painting.html    AI 画坊
 knowledge.html   知识地图

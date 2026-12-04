@@ -1917,6 +1917,846 @@
     ctx.fillText("sketch · 2026", W * 0.93, H * 0.955);
   }
 
+  /* ---------- 本地画笔手稿（无 API） ---------- */
+  function paintBrush(P) {
+    const { W, H, pal, rnd, prompt } = P;
+    const paper = pal[5];
+    const ink = pal[0];
+    const accent = pal[1];
+    const second = pal[2];
+    const third = pal[3];
+    const skin = mixc(paper, "#f0c6a8", 0.45);
+    const hair = mixc(ink, "#3a241b", 0.55);
+    const blue = "#3d6fa5";
+    const cx = W * 0.48;
+    const headR = W * 0.155;
+    const headY = H * 0.33;
+    const headRy = headR * 1.05;
+    const shoulderY = H * 0.52;
+    const hipY = H * 0.72;
+
+    const q = (x0, y0, qx, qy, x1, y1, n = 14) => {
+      const out = [];
+      for (let i = 0; i <= n; i++) {
+        const t = i / n;
+        const u = 1 - t;
+        out.push([u * u * x0 + 2 * u * t * qx + t * t * x1, u * u * y0 + 2 * u * t * qy + t * t * y1]);
+      }
+      return out;
+    };
+    const ell = (ex, ey, rx, ry, n = 44, rot = 0) => {
+      const out = [];
+      for (let i = 0; i <= n; i++) {
+        const a = (i / n) * Math.PI * 2;
+        out.push([ex + Math.cos(a) * rx * Math.cos(rot) - Math.sin(a) * ry * Math.sin(rot), ey + Math.cos(a) * rx * Math.sin(rot) + Math.sin(a) * ry * Math.cos(rot)]);
+      }
+      return out;
+    };
+    const poly = (pts) => {
+      const p = new Path2D();
+      pts.forEach(([x, y], i) => (i ? p.lineTo(x, y) : p.moveTo(x, y)));
+      p.closePath();
+      return p;
+    };
+    const wash = (pts, color, alpha) => {
+      ctx.fillStyle = rgba(color, alpha);
+      ctx.fill(poly(pts));
+    };
+    const strokeLine = (pts, color, w, alpha) => {
+      ctx.strokeStyle = rgba(color, alpha);
+      ctx.lineWidth = w;
+      ctx.beginPath();
+      pts.forEach(([x, y], i) => (i ? ctx.lineTo(x, y) : ctx.moveTo(x, y)));
+      ctx.stroke();
+    };
+    const brush = (pts, color, width, alpha, passes = 1) => {
+      if (pts.length < 2) return;
+      for (let pass = 0; pass < passes; pass++) {
+        const col = pass === 0 ? color : [accent, blue, third][pass % 3];
+        ctx.save();
+        ctx.translate((rnd() - 0.5) * 3, (rnd() - 0.5) * 3);
+        ctx.fillStyle = rgba(col, pass === 0 ? alpha : alpha * 0.45);
+        ctx.beginPath();
+        const left = [];
+        const right = [];
+        for (let i = 0; i < pts.length; i++) {
+          const p = pts[i];
+          const prev = pts[Math.max(0, i - 1)];
+          const next = pts[Math.min(pts.length - 1, i + 1)];
+          let dx = next[0] - prev[0];
+          let dy = next[1] - prev[1];
+          const len = Math.hypot(dx, dy) || 1;
+          dx /= len;
+          dy /= len;
+          const t = i / (pts.length - 1);
+          const profile = 0.25 + 0.75 * Math.sin(Math.PI * Math.min(1, t * 1.04));
+          const w = (width * (0.75 + rnd() * 0.35) * profile) / 2;
+          left.push([p[0] - dy * w, p[1] + dx * w]);
+          right.push([p[0] + dy * w, p[1] - dx * w]);
+        }
+        left.forEach(([x, y], i) => (i ? ctx.lineTo(x, y) : ctx.moveTo(x, y)));
+        right.reverse().forEach(([x, y]) => ctx.lineTo(x, y));
+        ctx.closePath();
+        ctx.fill();
+        ctx.restore();
+      }
+      // 笔芯
+      strokeLine(pts, color, Math.max(1, width * 0.18), Math.min(0.9, alpha * 1.15));
+    };
+
+    /* 纸张 */
+    ctx.fillStyle = paper;
+    ctx.fillRect(0, 0, W, H);
+    for (let i = 0; i < 6; i++) {
+      const x = rnd() * W;
+      const y = rnd() * H;
+      const r = Math.min(W, H) * (0.2 + rnd() * 0.5);
+      const g = ctx.createRadialGradient(x, y, 0, x, y, r);
+      g.addColorStop(0, rgba(pal[4], 0.05));
+      g.addColorStop(1, rgba(paper, 0));
+      ctx.fillStyle = g;
+      ctx.fillRect(0, 0, W, H);
+    }
+    ctx.strokeStyle = rgba("#b45a4a", 0.1);
+    ctx.lineWidth = 1;
+    ctx.beginPath();
+    ctx.moveTo(W * 0.07, H * 0.06);
+    ctx.lineTo(W * 0.07, H * 0.94);
+    ctx.stroke();
+
+    // 胶带
+    ctx.save();
+    ctx.translate(W * 0.12, H * 0.07);
+    ctx.rotate(-0.2);
+    ctx.fillStyle = rgba(third, 0.26);
+    ctx.fillRect(-W * 0.09, -H * 0.015, W * 0.18, H * 0.03);
+    ctx.strokeStyle = rgba(third, 0.3);
+    for (let i = -3; i < 4; i++) {
+      ctx.beginPath();
+      ctx.moveTo(i * W * 0.025, -H * 0.015);
+      ctx.lineTo(i * W * 0.025, H * 0.015);
+      ctx.stroke();
+    }
+    ctx.restore();
+
+    /* 后层头发：松散的长线 + 丸子头 */
+    for (let i = 0; i < 34; i++) {
+      const sx = cx + (rnd() - 0.5) * headR * 1.2;
+      const sy = headY - headRy * 0.85 + rnd() * headRy * 0.3;
+      const ex = cx + (rnd() - 0.5) * headR * 2.0;
+      const ey = headY + headRy * (0.7 + rnd() * 0.8);
+      brush(q(sx, sy, sx + (rnd() - 0.5) * headR, sy + headRy * 0.5, ex, ey, 10), hair, 3.4 + rnd() * 2, 0.3 + rnd() * 0.2, 1);
+    }
+    // 丸子头
+    const bunX = cx + headR * 0.5;
+    const bunY = headY - headRy * 1.05;
+    for (let i = 0; i < 14; i++) {
+      const a = rnd() * Math.PI * 2;
+      const r = 18 + rnd() * 22;
+      brush(
+        q(bunX - 30, bunY - 12, bunX + Math.cos(a) * r, bunY + Math.sin(a) * r, bunX + 30, bunY + 14, 8),
+        i % 5 ? hair : accent,
+        2.4,
+        0.35,
+        1
+      );
+    }
+
+    /* T 恤 + 肩膀（半身） */
+    const torso = [
+      ...q(cx - headR * 0.55, shoulderY, cx - W * 0.2, shoulderY + H * 0.1, cx - W * 0.17, H, 14),
+      [cx + W * 0.17, H],
+      ...q(cx + W * 0.17, H, cx + W * 0.2, shoulderY + H * 0.1, cx + headR * 0.55, shoulderY, 14).slice(1),
+    ];
+    wash(torso, "#f3e6d4", 0.92);
+    brush(torso, ink, 3.2, 0.6, 2);
+    // 领口
+    strokeLine(q(cx - headR * 0.3, shoulderY - H * 0.005, cx, shoulderY + H * 0.03, cx + headR * 0.3, shoulderY - H * 0.005, 10), ink, 2.4, 0.55);
+    // 袖子
+    brush(q(cx - headR * 0.62, shoulderY + 4, cx - W * 0.2, shoulderY + H * 0.09, cx - W * 0.21, shoulderY + H * 0.14, 10), ink, 2.6, 0.45, 1);
+    brush(q(cx + headR * 0.62, shoulderY + 4, cx + W * 0.2, shoulderY + H * 0.09, cx + W * 0.21, shoulderY + H * 0.14, 10), ink, 2.6, 0.45, 1);
+    // 衣服上的字
+    ctx.save();
+    ctx.translate(cx, shoulderY + H * 0.17);
+    ctx.rotate(-0.04);
+    ctx.font = `700 ${Math.round(H * 0.05)}px "Segoe Print","KaiTi",cursive`;
+    ctx.textAlign = "center";
+    ctx.fillStyle = rgba(ink, 0.65);
+    ctx.fillText("me", 0, 0);
+    ctx.restore();
+    // 两条手臂
+    brush(q(cx - headR * 0.78, shoulderY + H * 0.02, cx - W * 0.22, shoulderY + H * 0.14, cx - W * 0.24, H * 0.95, 14), ink, 3, 0.5, 1);
+    brush(q(cx + headR * 0.78, shoulderY + H * 0.02, cx + W * 0.22, shoulderY + H * 0.14, cx + W * 0.24, H * 0.95, 14), ink, 3, 0.5, 1);
+
+    /* 脖子 */
+    brush(q(cx - headR * 0.28, headY + headRy * 0.9, cx - headR * 0.2, shoulderY, cx, shoulderY + 6, 8), ink, 2.4, 0.5, 1);
+    brush(q(cx + headR * 0.28, headY + headRy * 0.9, cx + headR * 0.2, shoulderY, cx, shoulderY + 6, 8), ink, 2.4, 0.5, 1);
+
+    /* 头 */
+    const hairHalo = ell(cx, headY - headRy * 0.06, headR * 1.14, headRy * 1.14, 44);
+    wash(hairHalo, hair, 0.12);
+    const face = ell(cx, headY, headR, headRy, 52);
+    wash(face, skin, 0.96);
+    brush(face, ink, 3.8, 0.65, 2);
+
+    /* 头发：不铺满，用一圈松散发丝 */
+    for (let i = 0; i < 26; i++) {
+      const side = i % 2 ? 1 : -1;
+      const sx = cx + side * headR * (0.1 + rnd() * 0.5);
+      const sy = headY - headRy * (0.85 + rnd() * 0.2);
+      const ex = cx + side * headR * (0.95 + rnd() * 0.25);
+      const ey = headY + headRy * (0.3 + rnd() * 0.7);
+      brush(q(sx, sy, cx + side * headR * (0.75 + rnd() * 0.2), headY - headRy * 0.2, ex, ey, 10), i % 5 ? hair : [accent, blue][i % 2], 2 + rnd() * 2, 0.28 + rnd() * 0.14, 1);
+    }
+
+    /* 头发：刘海（只到额头） */
+    for (const side of [-1, 1]) {
+      for (let k = 0; k < 4; k++) {
+        const sx = cx + side * headR * (0.05 + k * 0.1);
+        const sy = headY - headRy * (0.95 - k * 0.03);
+        const ex = cx + side * headR * (0.95 - k * 0.2);
+        const ey = headY - headRy * (0.34 - k * 0.04);
+        brush(q(sx, sy, cx + side * headR * 0.4, headY - headRy * 0.65, ex, ey, 10), k % 2 ? hair : ink, 2.6 + rnd() * 1.2, 0.38, 1);
+      }
+    }
+    // 头顶碎发
+    for (let i = 0; i < 6; i++) {
+      const sx = cx + (rnd() - 0.5) * headR;
+      brush(q(sx, headY - headRy * 0.95, sx + (rnd() - 0.5) * 40, headY - headRy * 1.2, sx + (rnd() - 0.5) * 65, headY - headRy * 1.32, 8), i % 3 ? hair : accent, 1.8, 0.35, 1);
+    }
+
+    /* 五官：小豆眼 + 笑嘴 + 腮红 */
+    const eyeY = headY + headRy * 0.02;
+    for (const side of [-1, 1]) {
+      const ex = cx + side * headR * 0.34;
+      strokeLine(q(ex - 12, eyeY, ex, eyeY - 7, ex + 12, eyeY, 6), ink, 3, 0.7);
+      ctx.fillStyle = rgba(ink, 0.75);
+      ctx.beginPath();
+      ctx.arc(ex + 2, eyeY + 5, 2.6, 0, Math.PI * 2);
+      ctx.fill();
+      // 眉毛
+      strokeLine(q(ex - 18, eyeY - 30, ex, eyeY - 38, ex + 18, eyeY - 30, 6), ink, 2, 0.3);
+      // 腮红
+      for (let k = 0; k < 4; k++) {
+        const bx = cx + side * headR * 0.55 + k * 6;
+        const by = eyeY + 35;
+        strokeLine(q(bx, by, bx + 3, by + 14, bx + 1, by + 24, 3), accent, 2.2, 0.35);
+      }
+    }
+    // 鼻子
+    strokeLine(q(cx - 2, eyeY + 30, cx + 4, eyeY + 38, cx - 4, eyeY + 40, 4), ink, 2, 0.4);
+    // 嘴
+    const mouth = q(cx - headR * 0.18, eyeY + 58, cx, eyeY + 74, cx + headR * 0.18, eyeY + 56, 10);
+    strokeLine(mouth, ink, 3, 0.65);
+    // 下唇
+    strokeLine(q(cx - 10, eyeY + 64, cx, eyeY + 70, cx + 10, eyeY + 63, 4), accent, 1.6, 0.25);
+
+    /* 头发：侧边和丸子头的线 */
+    for (let i = 0; i < 8; i++) {
+      const side = i % 2 ? 1 : -1;
+      const sx = cx + side * headR * 1.02;
+      brush(q(sx, headY - headRy * 0.3, sx + side * 26, headY + headRy * 0.5, sx + side * 14, headY + headRy * 1.25, 10), i % 4 ? hair : blue, 2, 0.3, 1);
+    }
+
+    /* 标题 */
+    const title = /生日/.test(prompt) ? "Happy Birthday!" : "Go!!";
+    ctx.save();
+    ctx.translate(W * 0.08, H * 0.1);
+    ctx.rotate(-0.05);
+    const tsize = title.length > 6 ? H * 0.055 : H * 0.08;
+    ctx.font = `700 ${Math.round(tsize)}px "Segoe Print","Comic Sans MS","KaiTi",cursive`;
+    const cols = [ink, accent, blue, third, second];
+    let tx = 0;
+    for (let i = 0; i < title.length; i++) {
+      const ch = title[i];
+      ctx.fillStyle = rgba(cols[i % cols.length], 0.75);
+      ctx.fillText(ch, tx, (rnd() - 0.5) * 4);
+      tx += ctx.measureText(ch).width + 3;
+    }
+    ctx.restore();
+
+    /* 对白气泡 */
+    const phrase = /生日/.test(prompt) ? ["生日快乐！", "新的一岁"] : /加油/.test(prompt) ? ["加油呀！", "你可以的"] : ["今天也要", "开心呀"];
+    const bx = W * 0.73;
+    const by = H * 0.2;
+    const bub = ell(bx, by, W * 0.14, H * 0.065, 40, 0.03);
+    ctx.fillStyle = rgba(paper, 0.9);
+    ctx.fill(poly(bub));
+    brush(bub, ink, 2.4, 0.55, 1);
+    strokeLine(q(bx - W * 0.08, by + H * 0.05, cx + headR * 1.1, headY - headRy * 0.5, cx + headR * 0.85, headY - headRy * 0.1, 8), ink, 1.8, 0.4);
+    ctx.fillStyle = rgba(ink, 0.7);
+    ctx.font = `${Math.round(H * 0.028)}px "KaiTi","STKaiti","SimSun",serif`;
+    ctx.textAlign = "center";
+    ctx.fillText(phrase[0], bx, by - 2);
+    ctx.fillText(phrase[1], bx, by + H * 0.037);
+
+    /* 涂鸦 */
+    for (let i = 0; i < 8; i++) {
+      const x = W * (0.1 + rnd() * 0.8);
+      const y = H * (0.18 + rnd() * 0.65);
+      if (Math.abs(x - cx) < headR * 1.2 && Math.abs(y - headY) < headRy * 1.4) continue;
+      const pts = starPoints(x, y, W * (0.008 + rnd() * 0.012), W * (0.003 + rnd() * 0.005), rnd);
+      brush(pts.concat([pts[0]]), [accent, blue, third, second][i % 4], 1.8, 0.35, 1);
+    }
+    // 小猫
+    const catX = W * 0.14;
+    const catY = H * 0.86;
+    const cs = W * 0.035;
+    const catHead = ell(catX, catY, cs, cs * 0.85, 24);
+    wash(catHead, second, 0.3);
+    brush(catHead, ink, 2, 0.5, 1);
+    for (const side of [-1, 1]) {
+      const ear = [[catX + side * cs * 0.55, catY - cs * 0.5], [catX + side * cs * 0.95, catY - cs * 1.15], [catX + side * cs * 0.25, catY - cs * 0.8]];
+      wash(ear, second, 0.3);
+      brush(ear.concat([ear[0]]), ink, 1.8, 0.5, 1);
+      ctx.fillStyle = rgba(ink, 0.7);
+      ctx.beginPath();
+      ctx.arc(catX + side * cs * 0.3, catY - 2, 2, 0, Math.PI * 2);
+      ctx.fill();
+    }
+    strokeLine(q(catX - cs * 0.7, catY + cs * 0.5, catX, catY + cs * 0.9, catX + cs * 0.7, catY + cs * 0.5, 8), ink, 2, 0.4);
+
+    /* 颗粒 */
+    for (let i = 0; i < 500; i++) {
+      const x = rnd() * W;
+      const y = rnd() * H;
+      const len = 4 + rnd() * 14;
+      const a = -0.8 + (rnd() - 0.5) * 0.5;
+      ctx.strokeStyle = rgba([hair, accent, second, third][i % 4], 0.012 + rnd() * 0.02);
+      ctx.lineWidth = 0.8 + rnd();
+      ctx.beginPath();
+      ctx.moveTo(x, y);
+      ctx.lineTo(x + Math.cos(a) * len, y + Math.sin(a) * len);
+      ctx.stroke();
+    }
+
+    ctx.fillStyle = rgba(ink, 0.35);
+    ctx.font = `${Math.round(H * 0.02)}px "Segoe Print","KaiTi",cursive`;
+    ctx.textAlign = "right";
+    ctx.fillText("sketch · 2026", W * 0.93, H * 0.96);
+  }
+
+  /* ---------- 本地动画手绘（无 API） ---------- */
+  function paintAnime(P) {
+    const { W, H, pal, rnd, prompt } = P;
+    const paper = pal[5];
+    const ink = pal[0];
+    const accent = pal[1];
+    const second = pal[2];
+    const third = pal[3];
+    const skin = mixc(paper, "#f2cfb4", 0.55);
+    const skinShade = mixc(skin, "#d99777", 0.35);
+    const hair = mixc(ink, "#43281e", 0.5);
+    const hairLight = mixc(hair, "#b07a55", 0.4);
+    const cx = W * 0.5;
+    const headR = W * 0.19;
+    const headY = H * 0.4;
+    const headRy = headR * 1.12;
+    const shoulderY = H * 0.8;
+
+    /* 纸张 */
+    ctx.fillStyle = paper;
+    ctx.fillRect(0, 0, W, H);
+    for (let i = 0; i < 5; i++) {
+      const x = rnd() * W;
+      const y = rnd() * H;
+      const r = Math.min(W, H) * (0.2 + rnd() * 0.4);
+      const g = ctx.createRadialGradient(x, y, 0, x, y, r);
+      g.addColorStop(0, rgba(pal[4], 0.06));
+      g.addColorStop(1, rgba(paper, 0));
+      ctx.fillStyle = g;
+      ctx.fillRect(0, 0, W, H);
+    }
+    ctx.strokeStyle = rgba("#b45a4a", 0.12);
+    ctx.lineWidth = 1;
+    ctx.beginPath();
+    ctx.moveTo(W * 0.07, H * 0.06);
+    ctx.lineTo(W * 0.07, H * 0.94);
+    ctx.stroke();
+
+    /* 胶带 */
+    ctx.save();
+    ctx.translate(W * 0.13, H * 0.065);
+    ctx.rotate(-0.22);
+    ctx.fillStyle = rgba(third, 0.3);
+    ctx.fillRect(-W * 0.1, -H * 0.018, W * 0.2, H * 0.036);
+    ctx.strokeStyle = rgba(third, 0.35);
+    ctx.lineWidth = 1;
+    for (let i = -4; i < 5; i++) {
+      ctx.beginPath();
+      ctx.moveTo(i * W * 0.025, -H * 0.018);
+      ctx.lineTo(i * W * 0.025, H * 0.018);
+      ctx.stroke();
+    }
+    ctx.restore();
+
+    /* 后层头发 */
+    const hb = new Path2D();
+    hb.moveTo(cx, headY - headRy * 1.18);
+    hb.bezierCurveTo(cx + headR * 1.18, headY - headRy * 1.06, cx + headR * 1.32, headY + headRy * 0.22, cx + headR * 1.12, shoulderY + H * 0.02);
+    hb.lineTo(cx - headR * 1.12, shoulderY + H * 0.02);
+    hb.bezierCurveTo(cx - headR * 1.32, headY + headRy * 0.22, cx - headR * 1.18, headY - headRy * 1.06, cx, headY - headRy * 1.18);
+    hb.closePath();
+    const hg = ctx.createLinearGradient(0, headY - headRy, 0, shoulderY);
+    hg.addColorStop(0, mixc(hair, "#000000", 0.18));
+    hg.addColorStop(0.6, hair);
+    hg.addColorStop(1, mixc(hair, "#000000", 0.28));
+    ctx.fillStyle = hg;
+    ctx.fill(hb);
+    handStroke(hb, ink, 2.6, 0.85, rnd, 2);
+
+    // 后发里的挑染
+    ctx.save();
+    ctx.clip(hb);
+    for (let i = 0; i < 60; i++) {
+      const x = cx + (rnd() - 0.5) * headR * 2.5;
+      const y = headY + (rnd() - 0.5) * headRy * 2.2;
+      const len = 20 + rnd() * 60;
+      ctx.strokeStyle = rgba([hairLight, accent, third][i % 3], 0.1 + rnd() * 0.12);
+      ctx.lineWidth = 1 + rnd() * 2;
+      ctx.beginPath();
+      ctx.moveTo(x, y);
+      ctx.quadraticCurveTo(x + 10, y + len * 0.5, x + (rnd() - 0.5) * 30, y + len);
+      ctx.stroke();
+    }
+    ctx.restore();
+
+    // 头顶的高光
+    ctx.save();
+    ctx.clip(hb);
+    const gloss = ctx.createLinearGradient(0, headY - headRy * 0.9, 0, headY - headRy * 0.2);
+    gloss.addColorStop(0, rgba(hairLight, 0.22));
+    gloss.addColorStop(1, rgba(hairLight, 0));
+    ctx.fillStyle = gloss;
+    ctx.beginPath();
+    ctx.ellipse(cx - headR * 0.2, headY - headRy * 0.55, headR * 0.7, headRy * 0.25, -0.1, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.restore();
+
+    /* 身体 */
+    const body = new Path2D();
+    body.moveTo(cx - W * 0.3, H);
+    body.bezierCurveTo(cx - W * 0.29, shoulderY + H * 0.02, cx - W * 0.2, shoulderY - H * 0.005, cx - W * 0.095, shoulderY - H * 0.025);
+    body.lineTo(cx - W * 0.045, shoulderY - H * 0.12);
+    body.lineTo(cx + W * 0.045, shoulderY - H * 0.12);
+    body.lineTo(cx + W * 0.095, shoulderY - H * 0.025);
+    body.bezierCurveTo(cx + W * 0.2, shoulderY - H * 0.005, cx + W * 0.29, shoulderY + H * 0.02, cx + W * 0.3, H);
+    body.closePath();
+    const bg = ctx.createLinearGradient(0, shoulderY - H * 0.1, 0, H);
+    bg.addColorStop(0, "#f4e5d2");
+    bg.addColorStop(1, "#e4cdb2");
+    ctx.fillStyle = bg;
+    ctx.fill(body);
+    handStroke(body, ink, 2.4, 0.8, rnd, 2);
+    // 毛衣阴影
+    ctx.save();
+    ctx.clip(body);
+    ctx.fillStyle = rgba(skinShade, 0.12);
+    ctx.beginPath();
+    ctx.ellipse(cx, shoulderY + H * 0.1, W * 0.2, H * 0.1, 0, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.restore();
+
+    // V 领
+    const vneck = new Path2D();
+    vneck.moveTo(cx - W * 0.1, shoulderY - H * 0.11);
+    vneck.quadraticCurveTo(cx, shoulderY - H * 0.015, cx + W * 0.1, shoulderY - H * 0.11);
+    handStroke(vneck, ink, 2, 0.55, rnd, 1);
+    ctx.save();
+    ctx.clip(body);
+    ctx.fillStyle = rgba(skinShade, 0.1);
+    ctx.beginPath();
+    ctx.ellipse(cx, shoulderY - H * 0.04, W * 0.06, H * 0.05, 0, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.restore();
+    // 领结
+    const bowL = heartPath(cx - W * 0.035, shoulderY - H * 0.02, 12, rnd);
+    const bowR = heartPath(cx + W * 0.035, shoulderY - H * 0.02, 12, rnd);
+    ctx.fillStyle = rgba(accent, 0.55);
+    ctx.fill(bowL);
+    ctx.fill(bowR);
+    handStroke(bowL, accent, 1.2, 0.6, rnd, 1);
+    handStroke(bowR, accent, 1.2, 0.6, rnd, 1);
+
+    /* 脖子 */
+    const neck = new Path2D();
+    neck.moveTo(cx - headR * 0.22, headY + headRy * 0.72);
+    neck.lineTo(cx - headR * 0.16, shoulderY - H * 0.09);
+    neck.lineTo(cx + headR * 0.16, shoulderY - H * 0.09);
+    neck.lineTo(cx + headR * 0.22, headY + headRy * 0.72);
+    neck.closePath();
+    ctx.fillStyle = skin;
+    ctx.fill(neck);
+    ctx.fillStyle = rgba(skinShade, 0.3);
+    ctx.beginPath();
+    ctx.ellipse(cx, headY + headRy * 0.78, headR * 0.2, 18, 0, 0, Math.PI * 2);
+    ctx.fill();
+    handStroke(neck, ink, 2.2, 0.6, rnd, 2);
+
+    /* 耳朵 */
+    for (const side of [-1, 1]) {
+      const ear = sketchEllipse(cx + side * headR * 0.96, headY + headRy * 0.12, 18, 30, rnd, 0.08);
+      ctx.fillStyle = skin;
+      ctx.fill(ear);
+      handStroke(ear, ink, 1.8, 0.55, rnd, 1);
+    }
+
+    /* 脸 */
+    const face = new Path2D();
+    face.moveTo(cx, headY - headRy * 0.98);
+    face.bezierCurveTo(cx + headR * 0.86, headY - headRy * 0.82, cx + headR * 1.02, headY - headRy * 0.14, cx + headR * 0.84, headY + headRy * 0.38);
+    face.bezierCurveTo(cx + headR * 0.68, headY + headRy * 0.76, cx + headR * 0.32, headY + headRy * 1.0, cx, headY + headRy * 1.02);
+    face.bezierCurveTo(cx - headR * 0.32, headY + headRy * 1.0, cx - headR * 0.68, headY + headRy * 0.76, cx - headR * 0.84, headY + headRy * 0.38);
+    face.bezierCurveTo(cx - headR * 1.02, headY - headRy * 0.14, cx - headR * 0.86, headY - headRy * 0.82, cx, headY - headRy * 0.98);
+    face.closePath();
+    const fg = ctx.createLinearGradient(0, headY - headRy, 0, headY + headRy);
+    fg.addColorStop(0, mixc(skin, "#ffffff", 0.18));
+    fg.addColorStop(0.6, skin);
+    fg.addColorStop(1, mixc(skin, skinShade, 0.25));
+    ctx.fillStyle = fg;
+    ctx.fill(face);
+    handStroke(face, ink, 2.6, 0.8, rnd, 2);
+
+    // 脸颊阴影
+    ctx.save();
+    ctx.clip(face);
+    const cheekShade = ctx.createRadialGradient(cx, headY + headRy * 0.9, 0, cx, headY + headRy * 0.9, headR * 1.1);
+    cheekShade.addColorStop(0, rgba(skinShade, 0.18));
+    cheekShade.addColorStop(1, rgba(skinShade, 0));
+    ctx.fillStyle = cheekShade;
+    ctx.fillRect(cx - headR, headY - headRy, headR * 2, headRy * 2.2);
+    ctx.restore();
+
+    /* 眼睛 */
+    const ey = headY + headRy * 0.04;
+    const exOff = headR * 0.36;
+    const ew = headR * 0.42;
+    const eh = headR * 0.38;
+    for (const side of [-1, 1]) {
+      const ex = cx + side * exOff;
+      const eye = new Path2D();
+      eye.moveTo(ex - ew / 2, ey);
+      eye.quadraticCurveTo(ex, ey - eh * 0.58, ex + ew / 2, ey);
+      eye.quadraticCurveTo(ex, ey + eh * 0.44, ex - ew / 2, ey);
+      eye.closePath();
+      ctx.fillStyle = "rgba(255,250,242,0.96)";
+      ctx.fill(eye);
+
+      // 虹膜
+      ctx.save();
+      ctx.clip(eye);
+      const iris = ctx.createLinearGradient(0, ey - eh * 0.5, 0, ey + eh * 0.45);
+      iris.addColorStop(0, "#3b2419");
+      iris.addColorStop(0.55, "#8a5336");
+      iris.addColorStop(1, "#d9a06a");
+      ctx.fillStyle = iris;
+      ctx.beginPath();
+      ctx.ellipse(ex, ey - 2, ew * 0.28, eh * 0.44, 0, 0, Math.PI * 2);
+      ctx.fill();
+      // 虹膜纹理
+      for (let k = 0; k < 10; k++) {
+        const a = (k / 10) * Math.PI * 2;
+        ctx.strokeStyle = rgba("#f0c08a", 0.16);
+        ctx.lineWidth = 1;
+        ctx.beginPath();
+        ctx.moveTo(ex + Math.cos(a) * ew * 0.1, ey - 2 + Math.sin(a) * eh * 0.16);
+        ctx.lineTo(ex + Math.cos(a) * ew * 0.24, ey - 2 + Math.sin(a) * eh * 0.42);
+        ctx.stroke();
+      }
+      // 瞳孔
+      ctx.fillStyle = "rgba(22,14,10,0.92)";
+      ctx.beginPath();
+      ctx.ellipse(ex, ey - 2, ew * 0.11, eh * 0.24, 0, 0, Math.PI * 2);
+      ctx.fill();
+      // 高光
+      ctx.fillStyle = "rgba(255,255,255,0.92)";
+      ctx.beginPath();
+      ctx.arc(ex - ew * 0.12, ey - eh * 0.18, ew * 0.09, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.fillStyle = "rgba(255,255,255,0.65)";
+      ctx.beginPath();
+      ctx.arc(ex + ew * 0.12, ey + eh * 0.12, ew * 0.045, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.restore();
+
+      // 上睫毛
+      const lash = new Path2D();
+      lash.moveTo(ex - ew / 2, ey);
+      lash.quadraticCurveTo(ex, ey - eh * 0.68, ex + ew / 2, ey);
+      handStroke(lash, "#2a1a14", 4.2, 0.92, rnd, 1);
+      // 外眼角
+      const outer = new Path2D();
+      outer.moveTo(ex + side * ew / 2, ey);
+      outer.lineTo(ex + side * (ew / 2 + 10), ey - 8);
+      handStroke(outer, "#2a1a14", 3.2, 0.85, rnd, 1);
+      // 下睫毛
+      const low = new Path2D();
+      low.moveTo(ex - ew * 0.34, ey + eh * 0.16);
+      low.quadraticCurveTo(ex, ey + eh * 0.36, ex + ew * 0.34, ey + eh * 0.12);
+      handStroke(low, ink, 1.3, 0.35, rnd, 1);
+      // 双眼皮
+      const crease = new Path2D();
+      crease.moveTo(ex - ew * 0.4, ey - eh * 0.35);
+      crease.quadraticCurveTo(ex, ey - eh * 0.62, ex + ew * 0.42, ey - eh * 0.32);
+      handStroke(crease, ink, 1.1, 0.3, rnd, 1);
+      // 眉毛
+      const brow = new Path2D();
+      brow.moveTo(ex - ew * 0.44, ey - eh * 0.86);
+      brow.quadraticCurveTo(ex, ey - eh * 1.02, ex + ew * 0.44, ey - eh * 0.8);
+      handStroke(brow, ink, 2.2, 0.5, rnd, 1);
+    }
+
+    /* 鼻子 */
+    const noseY = ey + headRy * 0.2;
+    const nose = new Path2D();
+    nose.moveTo(cx - 1, noseY);
+    nose.quadraticCurveTo(cx + 5, noseY + 8, cx - 3, noseY + 12);
+    handStroke(nose, ink, 1.6, 0.5, rnd, 1);
+    ctx.fillStyle = rgba(skinShade, 0.2);
+    ctx.beginPath();
+    ctx.ellipse(cx + 2, noseY + 10, 10, 4, 0, 0, Math.PI * 2);
+    ctx.fill();
+
+    /* 嘴 */
+    const mouthY = ey + headRy * 0.42;
+    const mouth = new Path2D();
+    mouth.moveTo(cx - headR * 0.14, mouthY);
+    mouth.quadraticCurveTo(cx, mouthY + headRy * 0.08, cx + headR * 0.14, mouthY);
+    mouth.quadraticCurveTo(cx, mouthY + headRy * 0.035, cx - headR * 0.14, mouthY);
+    mouth.closePath();
+    ctx.fillStyle = rgba(accent, 0.2);
+    ctx.fill(mouth);
+    handStroke(mouth, "#7a3e34", 2.2, 0.75, rnd, 1);
+
+    /* 腮红 */
+    for (const side of [-1, 1]) {
+      const bx = cx + side * headR * 0.55;
+      const by = ey + headRy * 0.22;
+      const rg = ctx.createRadialGradient(bx, by, 0, bx, by, 40);
+      rg.addColorStop(0, rgba(accent, 0.22));
+      rg.addColorStop(1, rgba(accent, 0));
+      ctx.fillStyle = rg;
+      ctx.beginPath();
+      ctx.ellipse(bx, by, 42, 24, 0, 0, Math.PI * 2);
+      ctx.fill();
+    }
+
+    /* 刘海：两片侧分 + 细发丝 */
+    const partX = cx + headR * 0.12;
+    const partY = headY - headRy * 1.0;
+    const leftBang = new Path2D();
+    leftBang.moveTo(partX, partY);
+    leftBang.bezierCurveTo(cx - headR * 0.05, headY - headRy * 0.82, cx - headR * 0.6, headY - headRy * 0.68, cx - headR * 0.98, headY - headRy * 0.05);
+    leftBang.quadraticCurveTo(cx - headR * 0.7, headY - headRy * 0.12, cx - headR * 0.45, headY - headRy * 0.4);
+    leftBang.bezierCurveTo(cx - headR * 0.25, headY - headRy * 0.6, cx - headR * 0.05, headY - headRy * 0.8, partX, partY);
+    leftBang.closePath();
+
+    const rightBang = new Path2D();
+    rightBang.moveTo(partX, partY);
+    rightBang.bezierCurveTo(cx + headR * 0.35, headY - headRy * 0.8, cx + headR * 0.75, headY - headRy * 0.55, cx + headR * 0.92, headY - headRy * 0.08);
+    rightBang.quadraticCurveTo(cx + headR * 0.62, headY - headRy * 0.16, cx + headR * 0.42, headY - headRy * 0.4);
+    rightBang.bezierCurveTo(cx + headR * 0.3, headY - headRy * 0.62, cx + headR * 0.18, headY - headRy * 0.82, partX, partY);
+    rightBang.closePath();
+
+    for (const bang of [leftBang, rightBang]) {
+      ctx.fillStyle = hair;
+      ctx.fill(bang);
+      handStroke(bang, ink, 2.2, 0.75, rnd, 2);
+      // 发丝
+      ctx.save();
+      ctx.clip(bang);
+      for (let k = 0; k < 9; k++) {
+        const sx = partX + (rnd() - 0.5) * headR * 0.3;
+        const sy = partY + 8;
+        const ex = sx + (rnd() - 0.5) * headR * 0.8;
+        const eyy = headY - headRy * 0.15 + rnd() * headRy * 0.2;
+        ctx.strokeStyle = rgba([hairLight, accent, "#3d6fa5"][k % 3], 0.16 + rnd() * 0.14);
+        ctx.lineWidth = 1.4 + rnd() * 2;
+        ctx.beginPath();
+        ctx.moveTo(sx, sy);
+        ctx.quadraticCurveTo((sx + ex) / 2, (sy + eyy) / 2 - 18, ex, eyy);
+        ctx.stroke();
+      }
+      ctx.restore();
+    }
+    // 发缝
+    const part = new Path2D();
+    part.moveTo(partX, partY);
+    part.lineTo(partX - 2, partY + headRy * 0.25);
+    handStroke(part, ink, 1.2, 0.3, rnd, 1);
+
+    // 刘海阴影
+    ctx.save();
+    ctx.fillStyle = rgba(ink, 0.08);
+    ctx.beginPath();
+    ctx.ellipse(cx, headY - headRy * 0.05, headR * 0.9, 26, 0, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.restore();
+
+    /* 发夹 */
+    const clipX = cx + headR * 0.82;
+    const clipY = headY - headRy * 0.45;
+    for (let i = 0; i < 5; i++) {
+      const a = (i / 5) * Math.PI * 2;
+      const petal = sketchEllipse(clipX + Math.cos(a) * 13, clipY + Math.sin(a) * 13, 8, 10, rnd, 0.12);
+      ctx.fillStyle = rgba(accent, 0.35);
+      ctx.fill(petal);
+      handStroke(petal, accent, 1.2, 0.55, rnd, 1);
+    }
+    ctx.fillStyle = rgba(second, 0.9);
+    ctx.beginPath();
+    ctx.arc(clipX, clipY, 6, 0, Math.PI * 2);
+    ctx.fill();
+
+    /* 标题 */
+    if (/生日/.test(prompt)) {
+      const hatX = cx + headR * 0.55;
+      const hatY = headY - headRy * 1.02;
+      const hat = new Path2D();
+      hat.moveTo(hatX - 40, hatY + 38);
+      hat.lineTo(hatX, hatY - 72);
+      hat.lineTo(hatX + 40, hatY + 38);
+      hat.closePath();
+      ctx.fillStyle = rgba(second, 0.5);
+      ctx.fill(hat);
+      handStroke(hat, ink, 2, 0.65, rnd, 1);
+      for (let i = 0; i < 3; i++) {
+        ctx.strokeStyle = rgba(accent, 0.4);
+        ctx.lineWidth = 2;
+        ctx.beginPath();
+        ctx.moveTo(hatX - 26 + i * 12, hatY + 18 - i * 8);
+        ctx.lineTo(hatX + 26 - i * 12, hatY + 18 - i * 8);
+        ctx.stroke();
+      }
+      ctx.fillStyle = rgba(accent, 0.8);
+      ctx.beginPath();
+      ctx.arc(hatX, hatY - 78, 9, 0, Math.PI * 2);
+      ctx.fill();
+    }
+    const title = /生日/.test(prompt) ? "Happy Birthday!" : rnd() > 0.5 ? "Hi!" : "Go!!";
+    ctx.save();
+    ctx.translate(W * 0.09, H * 0.12);
+    ctx.rotate(-0.06);
+    const tsize = title.length > 6 ? H * 0.055 : H * 0.08;
+    ctx.font = `700 ${Math.round(tsize)}px "Segoe Print","Comic Sans MS","KaiTi",cursive`;
+    const cols = [ink, accent, "#3d6fa5", third, second];
+    let tx = 0;
+    for (let i = 0; i < title.length; i++) {
+      const ch = title[i];
+      ctx.fillStyle = rgba(cols[i % cols.length], 0.85);
+      ctx.fillText(ch, tx, (rnd() - 0.5) * 3);
+      tx += ctx.measureText(ch).width + 2;
+    }
+    ctx.restore();
+
+    /* 气泡 */
+    const phrase = /生日/.test(prompt)
+      ? ["生日快乐！", "新的一岁"]
+      : /加油/.test(prompt)
+      ? ["加油呀！", "你可以的"]
+      : rnd() > 0.5
+      ? ["今天也要", "开心呀"]
+      : ["慢慢来", "也很好"];
+    const bx = W * 0.73;
+    const by = H * 0.19;
+    const brx = W * 0.14;
+    const bry = H * 0.065;
+    const bub = sketchEllipse(bx, by, brx, bry, rnd, 0.025);
+    ctx.fillStyle = rgba(paper, 0.96);
+    ctx.fill(bub);
+    handStroke(bub, ink, 2, 0.7, rnd, 2);
+    const tail = new Path2D();
+    tail.moveTo(bx - brx * 0.5, by + bry * 0.6);
+    tail.quadraticCurveTo(cx + headR * 0.9, headY - headRy * 0.4, cx + headR * 0.8, headY - headRy * 0.08);
+    handStroke(tail, ink, 1.6, 0.55, rnd, 1);
+    ctx.fillStyle = rgba(ink, 0.82);
+    ctx.font = `${Math.round(H * 0.03)}px "KaiTi","STKaiti","SimSun",serif`;
+    ctx.textAlign = "center";
+    ctx.fillText(phrase[0], bx, by - 2);
+    ctx.fillText(phrase[1], bx, by + H * 0.038);
+
+    /* 涂鸦 */
+    const starCols = [accent, second, third, ink];
+    for (let i = 0; i < 7; i++) {
+      const x = W * (0.08 + rnd() * 0.84);
+      const y = H * (0.16 + rnd() * 0.68);
+      if (Math.abs(x - cx) < headR * 1.1 && Math.abs(y - headY) < headRy * 1.3) continue;
+      const r = W * (0.01 + rnd() * 0.016);
+      const st = sketchPoly(starPoints(x, y, r, r * 0.45, rnd), rnd, 2);
+      handStroke(st, starCols[i % starCols.length], 1.4, 0.45, rnd, 1);
+    }
+    for (let i = 0; i < 3; i++) {
+      const x = W * (i < 2 ? 0.12 + rnd() * 0.1 : 0.8 + rnd() * 0.08);
+      const y = H * (0.5 + rnd() * 0.2);
+      const hp = heartPath(x, y, W * (0.014 + rnd() * 0.008), rnd);
+      ctx.fillStyle = rgba(accent, 0.15);
+      ctx.fill(hp);
+      handStroke(hp, accent, 1.3, 0.5, rnd, 1);
+    }
+
+    /* 左下角的猫 */
+    const catX = W * 0.15;
+    const catY = H * 0.85;
+    const cs = W * 0.045;
+    const catBody = sketchEllipse(catX + cs * 0.15, catY + cs * 0.75, cs * 0.85, cs * 0.45, rnd, 0.06);
+    ctx.fillStyle = rgba(second, 0.35);
+    ctx.fill(catBody);
+    handStroke(catBody, ink, 1.6, 0.55, rnd, 1);
+    const catHead = sketchEllipse(catX, catY, cs, cs * 0.85, rnd, 0.06);
+    ctx.fillStyle = rgba(second, 0.45);
+    ctx.fill(catHead);
+    handStroke(catHead, ink, 1.7, 0.6, rnd, 1);
+    for (const side of [-1, 1]) {
+      const ear = sketchPoly(
+        [
+          [catX + side * cs * 0.55, catY - cs * 0.5],
+          [catX + side * cs * 0.95, catY - cs * 1.1],
+          [catX + side * cs * 0.2, catY - cs * 0.8],
+        ],
+        rnd,
+        2
+      );
+      ctx.fillStyle = rgba(second, 0.45);
+      ctx.fill(ear);
+      handStroke(ear, ink, 1.4, 0.55, rnd, 1);
+      ctx.fillStyle = rgba(ink, 0.8);
+      ctx.beginPath();
+      ctx.arc(catX + side * cs * 0.3, catY - cs * 0.05, 2.2, 0, Math.PI * 2);
+      ctx.fill();
+    }
+    const catNose = sketchPoly(
+      [
+        [catX - 3, catY + cs * 0.18],
+        [catX + 3, catY + cs * 0.18],
+        [catX, catY + cs * 0.28],
+      ],
+      rnd,
+      1
+    );
+    ctx.fillStyle = rgba(accent, 0.7);
+    ctx.fill(catNose);
+
+    /* 彩铅颗粒 */
+    for (let i = 0; i < 450; i++) {
+      const x = rnd() * W;
+      const y = rnd() * H;
+      const len = 5 + rnd() * 16;
+      const a = -0.8 + (rnd() - 0.5) * 0.5;
+      ctx.strokeStyle = rgba([hairLight, accent, second, third][i % 4], 0.012 + rnd() * 0.02);
+      ctx.lineWidth = 0.8 + rnd();
+      ctx.beginPath();
+      ctx.moveTo(x, y);
+      ctx.lineTo(x + Math.cos(a) * len, y + Math.sin(a) * len);
+      ctx.stroke();
+    }
+
+    /* 日期 */
+    ctx.fillStyle = rgba(ink, 0.4);
+    ctx.font = `${Math.round(H * 0.021)}px "Segoe Print","KaiTi",cursive`;
+    ctx.textAlign = "right";
+    ctx.fillText("sketch · 2026", W * 0.93, H * 0.96);
+  }
+
   function paintUkiyoe(P) {
     const { W, H, pal, rnd } = P;
     ctx.fillStyle = pal[4];
@@ -2216,8 +3056,10 @@
 
     if (scene === "abstract") {
       paintAbstract(P);
-    } else if (state.style === "sketch" || state.style === "pen" || state.style === "xrh") {
+    } else if (state.style === "sketch" || state.style === "pen") {
       paintSketch(P);
+    } else if (state.style === "xrh") {
+      paintBrush(P);
     } else if (state.style === "ukiyoe") {
       paintUkiyoe(P);
     } else {
@@ -2622,6 +3464,7 @@
   const sfModel = $("#sfModel");
   const sfRef = $("#sfRef");
   const aiGenerate = $("#aiGenerate");
+  const aiClear = $("#aiClear");
 
   function setAiStatus(text) {
     if (aiStatus) aiStatus.textContent = text;
@@ -2845,19 +3688,68 @@
     }
   }
 
+  let brushGallery = [];
+  fetch("assets/brush/manifest.json", { cache: "no-store" })
+    .then((r) => (r.ok ? r.json() : []))
+    .then((list) => {
+      brushGallery = Array.isArray(list) ? list.filter((x) => typeof x === "string" && /\.(jpe?g|png|webp)$/i.test(x)) : [];
+    })
+    .catch(() => {
+      brushGallery = [];
+    });
+
+  async function tryBrushGallery() {
+    if (!brushGallery.length) return false;
+    const file = brushGallery[Math.floor(Math.random() * brushGallery.length)];
+    try {
+      const img = await loadImg("assets/brush/" + file, 30000);
+      const [W, H] = sizeFor(state.ratio);
+      cv.width = W;
+      cv.height = H;
+      ctx.setTransform(1, 0, 0, 1, 0, 0);
+      ctx.clearRect(0, 0, W, H);
+      const sc = Math.max(W / img.width, H / img.height);
+      const dw = img.width * sc;
+      const dh = img.height * sc;
+      ctx.drawImage(img, (W - dw) / 2, (H - dh) / 2, dw, dh);
+      state.hasArt = true;
+      state.lastOnlineUrl = null;
+      $("#empty").hidden = true;
+      $("#download").disabled = false;
+      $("#generateLabel").textContent = "再画一张 →";
+      $("#status").textContent = "本地画笔图库 · " + state.ratio;
+      $("#metaSeed").textContent = "seed " + state.seed;
+      $("#metaTime").textContent = "0.1 s";
+      try {
+        const thumb = cv.toDataURL("image/jpeg", 0.68);
+        addHistory(thumb, { prompt: state.prompt, style: "xrh", seed: state.seed, time: "0.1 s" });
+      } catch (e) {
+        /* ignore */
+      }
+      toast("从画笔图库里抽了一张。", 2200);
+      return true;
+    } catch (e) {
+      return false;
+    }
+  }
+
   const xrhBtn = $("#xrhBtn");
   if (xrhBtn) {
-    xrhBtn.addEventListener("click", () => {
-      if (!aiPanel) return;
-      if (!aiPanel.hidden) {
-        closeAiPanel();
-        return;
+    xrhBtn.addEventListener("click", async () => {
+      setStyle("xrh", false);
+      const p = promptEl.value.trim();
+      if (!p || /雪山|江南|雨夜|海边|樱花|沙漠|星空|城市|山水/.test(p)) {
+        promptEl.value = "手绘女孩，彩色铅笔，手账涂鸦，可爱风";
       }
-      if (storedKey()) generateAnime();
-      else {
-        openAiPanel();
-        setAiStatus("先填 SiliconFlow API Key；去控制台创建一个，免费额度够测试。");
-      }
+      state.prompt = promptEl.value.trim();
+      state.ratio = "4:5";
+      $$("#ratios button").forEach((b) => b.classList.toggle("is-on", b.dataset.r === "4:5"));
+      state.engine = "local";
+      $$('input[name="engine"]').forEach((r) => (r.checked = r.value === "local"));
+      updateCount();
+      if (await tryBrushGallery()) return;
+      toast("徐若晗画风：本地画笔手稿，正在画。", 2200);
+      run();
     });
   }
 
